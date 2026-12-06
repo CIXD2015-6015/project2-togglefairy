@@ -32,11 +32,11 @@
              data-next-url: page to open automatically once everyone is ready
              data-save-key: localStorage key for the confirmed pick -->
         <div class="panel-col stage" data-confirm-scope data-sim-delay="2000" data-next-url="round-4.html"
-             data-save-key="varbatim-hue">
+             data-save-key="varbatim-hue" data-chain-step="hue">
           <div class="stage-header">
             <p class="display-medium">Round 3/5</p>
-            <!-- "[adjective] [base color]" from Rounds 1 + 2 (localStorage), "soft blue" if opened directly -->
-            <h2 class="headline-small">Pick a hue for: <span class="adjective-badge" data-fill="phrase">soft blue</span></h2>
+            <!-- Chain A: Player 1's adjective + Player 2's base color, e.g. "bold lavender" ("soft blue" if opened directly) -->
+            <h2 class="headline-small">Pick a hue for: <span class="adjective-badge" data-fill="phrase" data-chain="A">soft blue</span></h2>
           </div>
 
           <div class="stage-body">
@@ -44,8 +44,8 @@
 
             <div class="hue-layout">
               <!-- script.js fills this with 5 x 7 swatches (tints, tones and shades)
-                   built from the Round 2 base color (data-base-hex is the fallback) -->
-              <div class="swatch-grid" data-single-select data-swatch-grid data-base-hex="#2a6fee"
+                   built from Chain A's base color (chainA_color; data-base-hex is the fallback) -->
+              <div class="swatch-grid" data-single-select data-swatch-grid data-chain="A" data-base-hex="#2a6fee"
                    data-cols="5" data-rows="7" aria-label="Hues"></div>
 
               <!-- Polaroid preview: big color block + live #HEX -->

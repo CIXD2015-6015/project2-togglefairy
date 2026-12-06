@@ -1,5 +1,5 @@
 /* ==========================================================
-   varbatim — yes, this is 95% coded by Claude MCP with Figma's plugin connector, but UI designs were created by hand :)
+   varbatim — shared UI toggles for every page
    ========================================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -172,24 +172,90 @@ document.addEventListener("DOMContentLoaded", () => {
   function saveChoice(scope) {
     const key = scope.dataset.saveKey;
     const pill = scope.querySelector("[data-single-select] .pill.is-selected");
-    if (!key || !pill) return;
-    const pick = { value: pill.dataset.value || pill.textContent.trim() };
-    if (pill.dataset.hex) pick.hex = pill.dataset.hex;
-    localStorage.setItem(key, JSON.stringify(pick));
+    if (!pill) return;
+    if (!key) { saveChain(scope, pill); return; }
+    localStorage.setItem(key, JSON.stringify(pickOf(pill)));
+    saveChain(scope, pill);
   }
 
-  // Fill earlier picks into the page, e.g. <span data-fill="adjective">Soft</span>
-  // data-fill="phrase" shows "[adjective] [base color]", e.g. "retro blue"
-  const fillKeys = { adjective: "varbatim-adjective", "base-color": "varbatim-base-color" };
+  /* ---------- Token Telephone chains ----------
+     Two chains pass between the players, so nobody builds on their own
+     pick in the very next round:
+       Chain A: adjective by Player 1 -> base color by Player 2 -> hue by Player 1
+       Chain B: adjective by Player 2 -> base color by Player 1 -> hue by Player 2
+     Each step is its own localStorage key with a JSON value, e.g.
+       chainA_adj   {"value":"Bold","by":1}
+       chainB_adj   {"value":"Cozy","by":2}
+       chainB_color {"value":"Mint","hex":"#4fd1a1","by":1}
+       chainA_color {"value":"Lavender","hex":"#b48cf2","by":2}
+       chainA_hue   {"value":"#6B4FC8","hex":"#6B4FC8","by":1}
+       chainB_hue   {"value":"#2FA37A","hex":"#2FA37A","by":2}
+     results.html can play both chains back from these keys.           */
+  const randomItem = (list) => list[Math.floor(Math.random() * list.length)];
+
+  function saveStep(key, pick, by) {
+    localStorage.setItem(key, JSON.stringify({ ...pick, by }));
+  }
+
+  function pickOf(pill) {
+    const pick = { value: pill.dataset.value || pill.textContent.trim() };
+    if (pill.dataset.hex) pick.hex = pill.dataset.hex;
+    return pick;
+  }
+
+  // Player 2's simulated pick: keep the earlier one if it still differs
+  // from Player 1's, else a random other option (the "Taken" one first).
+  function simulatedPick(group, mine, prevKey) {
+    const prev = readPick(prevKey);
+    const pills = [...group.querySelectorAll(".pill")];
+    const valueOf = (p) => p.dataset.value || p.textContent.trim();
+    // Round 2: Player 2's color is the one they mark "Taken"
+    const taken = group.querySelector(".pill.is-taken") ||
+      pills.find((p) => group.dataset.takenValue && valueOf(p) === group.dataset.takenValue && valueOf(p) !== mine.value);
+    if (taken) return pickOf(taken);
+    if (prev.value && prev.value !== mine.value &&
+        pills.some((p) => (p.dataset.value || p.textContent.trim()) === prev.value)) {
+      return { value: prev.value, ...(prev.hex && { hex: prev.hex }) };
+    }
+    const others = pills.filter((p) => (p.dataset.value || p.textContent.trim()) !== mine.value);
+    return pickOf(randomItem(others));
+  }
+
+  function saveChain(scope, pill) {
+    const step = scope.dataset.chainStep;
+    if (!step) return;
+    const group = pill.closest("[data-single-select]");
+    const mine = pickOf(pill);
+
+    if (step === "adj") {                       // Round 1
+      saveStep("chainA_adj", mine, 1);
+      saveStep("chainB_adj", simulatedPick(group, mine, "chainB_adj"), 2);
+    } else if (step === "color") {              // Round 2 (Player 1 works on Chain B)
+      saveStep("chainB_color", mine, 1);
+      const theirs = simulatedPick(group, mine, "chainA_color");
+      saveStep("chainA_color", theirs, 2);
+      group.dataset.simValue = theirs.value;     // "Taken" badge goes on this one
+    } else if (step === "hue") {                // Round 3 (Player 1 works on Chain A)
+      saveStep("chainA_hue", mine, 1);
+      const bBase = readPick("chainB_color").hex || "#4fd1a1";
+      const hex = randomItem(swatchHexes(bBase, 5, 7));
+      saveStep("chainB_hue", { value: hex, hex }, 2);
+    }
+  }
+
+  // Fill earlier picks into the page: data-fill names the localStorage key,
+  // e.g. <span data-fill="chainB_adj">Soft</span>.
+  // data-fill="phrase" data-chain="A" shows "[adjective] [base color]".
   document.querySelectorAll("[data-fill]").forEach((el) => {
     if (el.dataset.fill === "phrase") {
+      const chain = el.dataset.chain || "A";
       const [defAdj = "soft", defColor = "blue"] = el.textContent.trim().split(" ");
-      const adj = readPick(fillKeys.adjective).value || defAdj;
-      const color = readPick(fillKeys["base-color"]).value || defColor;
+      const adj = readPick(`chain${chain}_adj`).value || defAdj;
+      const color = readPick(`chain${chain}_color`).value || defColor;
       el.textContent = `${adj} ${color}`.toLowerCase();
       return;
     }
-    const saved = readPick(fillKeys[el.dataset.fill]).value;
+    const saved = readPick(el.dataset.fill).value;
     if (saved) el.textContent = saved;                 // otherwise keep the default text
   });
 
@@ -222,31 +288,40 @@ document.addEventListener("DOMContentLoaded", () => {
       .join("").toUpperCase();
   }
 
-  document.querySelectorAll("[data-swatch-grid]").forEach((grid) => {
-    const base = readPick("varbatim-base-color").hex || grid.dataset.baseHex || "#2a6fee";
-    const [h, s] = hexToHsl(base);
-    const cols = Number(grid.dataset.cols) || 5;
-    const rows = Number(grid.dataset.rows) || 7;
+  // Tints -> shades (rows) with small hue steps (columns) around a base color
+  function swatchHexes(baseHex, cols, rows) {
+    const [h, s] = hexToHsl(baseHex);
     const sat = Math.min(Math.max(s, 45), 90);
-    grid.style.setProperty("--swatch-cols", cols);
-
+    const list = [];
     for (let r = 0; r < rows; r++) {
-      const light = 90 - (r * (90 - 22)) / (rows - 1);             // tint -> shade
+      const light = 90 - (r * (90 - 22)) / (rows - 1);
       for (let c = 0; c < cols; c++) {
-        const hue = (h + (c - (cols - 1) / 2) * 12 + 360) % 360;    // small hue steps
+        const hue = (h + (c - (cols - 1) / 2) * 12 + 360) % 360;
         const tone = sat - Math.abs(c - (cols - 1) / 2) * 6;        // edges a bit greyer
-        const hex = hslToHex(hue, tone, light);
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "pill swatch";
-        b.dataset.value = hex;
-        b.dataset.hex = hex;
-        b.style.background = hex;
-        b.setAttribute("aria-label", hex);
-        b.setAttribute("aria-pressed", "false");
-        grid.append(b);
+        list.push(hslToHex(hue, tone, light));
       }
     }
+    return list;
+  }
+
+  document.querySelectorAll("[data-swatch-grid]").forEach((grid) => {
+    const chain = grid.dataset.chain || "A";
+    const base = readPick(`chain${chain}_color`).hex || grid.dataset.baseHex || "#2a6fee";
+    const cols = Number(grid.dataset.cols) || 5;
+    const rows = Number(grid.dataset.rows) || 7;
+    grid.style.setProperty("--swatch-cols", cols);
+
+    swatchHexes(base, cols, rows).forEach((hex) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "pill swatch";
+      b.dataset.value = hex;
+      b.dataset.hex = hex;
+      b.style.background = hex;
+      b.setAttribute("aria-label", hex);
+      b.setAttribute("aria-pressed", "false");
+      grid.append(b);
+    });
   });
 
   // Fill-in-the-blank phrase (Round 2): "retro ___" -> "retro blue"
@@ -281,7 +356,8 @@ document.addEventListener("DOMContentLoaded", () => {
     setTimeout(() => {
       const free = [...group.querySelectorAll(".pill:not(.is-selected):not(.is-taken)")];
       if (!free.length) return;
-      const pill = free.find((p) => p.dataset.value === group.dataset.takenValue) || free[0];
+      const pill = free.find((p) => p.dataset.value === group.dataset.takenValue) ||
+                   free.find((p) => p.dataset.value === group.dataset.simValue) || free[0];
       pill.classList.add("is-taken", "is-disabled");
       pill.disabled = true;
       pill.setAttribute("aria-disabled", "true");

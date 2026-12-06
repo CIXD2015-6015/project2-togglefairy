@@ -32,11 +32,11 @@
              data-next-url: page to open automatically once everyone is ready
              data-save-key: localStorage key for the confirmed pick -->
         <div class="panel-col stage" data-confirm-scope data-sim-delay="2000" data-next-url="round-3.html"
-             data-save-key="varbatim-base-color">
+             data-save-key="varbatim-base-color" data-chain-step="color">
           <div class="stage-header">
             <p class="display-medium">Round 2/5</p>
-            <!-- Adjective comes from Round 1 (localStorage), "Soft" if opened directly -->
-            <h2 class="headline-small">Pick a base color for: <span class="adjective-badge" data-fill="adjective">Soft</span></h2>
+            <!-- Player 2's Round 1 adjective (chainB_adj in localStorage), "Soft" if opened directly -->
+            <h2 class="headline-small">Pick a base color for: <span class="adjective-badge" data-fill="chainB_adj">Soft</span></h2>
           </div>
 
           <div class="stage-body">
@@ -45,7 +45,7 @@
             <div class="stage-content">
               <!-- Fill-in-the-blank phrase: "retro ___" -> "retro blue" -->
               <p class="phrase-pill" data-preview role="status">
-                <span class="phrase-adjective" data-fill="adjective">Soft</span>
+                <span class="phrase-adjective" data-fill="chainB_adj">Soft</span>
                 <span class="phrase-blank" data-preview-blank aria-label="blank"></span>
               </p>
 
