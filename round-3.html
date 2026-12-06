@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>varbatim · Round 3</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <main>
+    <section class="panel panel--create panel--round">
+      <div class="round-grid">
+
+        <!-- ========== Left sidebar: timer + players ========== -->
+        <aside class="panel-col lobby" aria-label="Timer and players">
+          <div class="lobby-header timer-wrap">
+            <!-- data-seconds sets the countdown length -->
+            <!-- Uses the Round Duration saved on create-game; 30s if opened directly -->
+            <div class="timer-dial" data-timer data-seconds="30" data-use-settings role="timer" aria-label="Time left">
+              <span class="timer-text" data-timer-text>30</span>
+            </div>
+          </div>
+          <ul class="player-list">
+            <li class="player-user" data-player="1"><span class="player-icon player-icon--red"></span><span class="title-medium" data-player1-name>niche username</span><span class="ready-badge" data-ready-badge hidden aria-label="Ready">✓</span></li>
+            <li class="player-user" data-player="2"><span class="player-icon player-icon--blue"></span><span class="title-medium">super duper niche username</span><span class="ready-badge" data-ready-badge hidden aria-label="Ready">✓</span></li>
+          </ul>
+        </aside>
+
+        <!-- ========== Right main stage (Round Screen) ========== -->
+        <!-- data-sim-delay: ms before the simulated Player 2 locks in
+             data-next-url: page to open automatically once everyone is ready
+             data-save-key: localStorage key for the confirmed pick -->
+        <div class="panel-col stage" data-confirm-scope data-sim-delay="2000" data-next-url="round-4.html"
+             data-save-key="varbatim-hue">
+          <div class="stage-header">
+            <p class="display-medium">Round 3/5</p>
+            <!-- "[adjective] [base color]" from Rounds 1 + 2 (localStorage), "soft blue" if opened directly -->
+            <h2 class="headline-small">Pick a hue for: <span class="adjective-badge" data-fill="phrase">soft blue</span></h2>
+          </div>
+
+          <div class="stage-body">
+            <button class="icon-button stage-help" type="button" data-open-help aria-label="How to play">?</button>
+
+            <div class="hue-layout">
+              <!-- script.js fills this with 5 x 7 swatches (tints, tones and shades)
+                   built from the Round 2 base color (data-base-hex is the fallback) -->
+              <div class="swatch-grid" data-single-select data-swatch-grid data-base-hex="#2a6fee"
+                   data-cols="5" data-rows="7" aria-label="Hues"></div>
+
+              <!-- Polaroid preview: big color block + live #HEX -->
+              <figure class="hue-preview" aria-label="Preview">
+                <div class="hue-preview-color" data-preview-color></div>
+                <figcaption class="hue-preview-hex" data-preview-hex role="status" aria-label="No color picked yet">#------</figcaption>
+              </figure>
+            </div>
+          </div>
+
+          <div class="settings-footer stage-footer">
+            <button class="pill pill--action" type="button" disabled data-confirm data-confirm-mode="choice"
+                    data-label-confirm="Confirm Choice" data-label-done="Choice Confirmed"
+                    data-label-change="Confirm Change">Confirm Choice</button>
+            <p class="status-label" data-round-status role="status" hidden></p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- Manual jump for presentations -->
+  <a class="skip-link" href="round-4.html">Skip →</a>
+
+  <!-- ========== How to Play dialog ========== -->
+  <dialog class="modal" id="how-to-play" aria-labelledby="how-to-play-title">
+    <button class="icon-button modal-close" type="button" data-close-help aria-label="Close">X</button>
+    <h2 class="headline-medium" id="how-to-play-title">How to Play</h2>
+    <div class="modal-media" aria-hidden="true"></div>
+    <ol class="headline-small">
+      <li>This is the first set of directions</li>
+    </ol>
+  </dialog>
+
+  <script src="script.js"></script>
+</body>
+</html>

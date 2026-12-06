@@ -1,51 +1,876 @@
- 
- :root {
-    --bg: rgb(2, 30, 79);
-    --text: lightgray;
-    --accent:rgb(145, 176, 201);
- }
+/* ==========================================================
+   varbatim — shared stylesheet for every page
+   Values are taken from the Figma file "Project 2 x Sprint"
+   ========================================================== */
 
- body {
-            background-color: var(--bg);
-            color: var(--text);
-            margin: 0;
-            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif
-        }
+@import url("https://fonts.googleapis.com/css2?family=Spline+Sans:wght@400;500;600&display=swap");
 
-header {
-            padding: 1rem;
+:root {
+  /* Colors */
+  --color-bg: #46008b;                     /* deep purple page background (Figma 82:440) */
+  --color-panel-create: #d5b0f9;           /* light lavender CreateGame_Modal */
+  --color-panel-join: #d5b0f9;             /* join panel matches the new lavender */
+
+  /* Background pattern tile (87 x 92px, from the Figma frame):
+     a white "+" sparkle at 30% opacity, joined by faint dotted
+     grid lines. Inline SVG, so it stays crisp at any zoom/DPI.  */
+  --bg-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='87' height='92' viewBox='0 0 87 92'%3E%3Cg fill='none' stroke='%23fff' stroke-width='1'%3E%3Cpath d='M39.5 0V38M39.5 51V92' stroke-opacity='.08' stroke-dasharray='1 8.6' stroke-dashoffset='-5'/%3E%3Cpath d='M0 44.5H33M46 44.5H87' stroke-opacity='.035' stroke-dasharray='1 8.6' stroke-dashoffset='-1'/%3E%3C/g%3E%3Cpath fill='%23fff' fill-opacity='.3' d='M36 44h7v1h-7zM39 41h1v3h-1zM39 45h1v3h-1z'/%3E%3C/svg%3E");
+  --color-surface: #ffffff;
+  --color-surface-60: rgba(255, 255, 255, 0.6);
+  --color-surface-70: rgba(255, 255, 255, 0.7);
+  --color-surface-80: rgba(255, 255, 255, 0.8);
+  --color-text: #000000;
+  --color-text-inverse: #ffffff;
+  --color-text-muted: rgba(0, 0, 0, 0.6);  /* unselected option */
+  --color-text-locked: rgba(0, 0, 0, 0.45);/* locked button */
+  --color-input-text: #323232;
+  --color-input-placeholder: #c3c3c3;
+  --color-input-focus: #002d46;
+  --color-media-placeholder: #e378bf;      /* How to Play image area */
+  --color-player-red: #c10d0d;
+  --color-player-blue: #2a6fee;
+  --color-player-yellow: #ee9c2a;
+  --color-timer-base: #6a1fc2;             /* timer pie: time left */
+  --color-timer-wedge: #d5b0f9;            /* timer pie: time used (lavender) */
+  --color-taken: #4a359e;                  /* "Taken" badge */
+  --color-taken-tint: #ebe6f8;             /* card taken by another player */
+  --color-hex-badge-bg: #f0f0f0;           /* Round 3 #Hexcode badge (Figma 91:557) */
+  --color-hex-badge-border: #909090;
+  --color-hex-badge-text: #363636;
+  --color-preview-empty: #e6e6e6;          /* neutral placeholder before a pick */
+  --color-hex-muted: rgba(0, 0, 0, 0.35);  /* "#------", same grey as the Round 2 blank */
+  --ease-snappy: cubic-bezier(0.2, 0, 0, 1);
+  --swatch-size: 40px;                     /* Color_Hue 40 x 40, 20px apart */
+  --swatch-gap: 20px;
+  --color-timer-ink-dark: #282828;         /* timer digits once the dial is mostly lavender */
+  --color-heading: #212121;                /* Round Counter text */
+
+  /* Radii */
+  --radius-sm: 4px;
+  --radius-pill: 999px;
+
+  /* Effects */
+  --shadow-card: -3px 4px 6.3px rgba(0, 0, 0, 0.13);
+
+  /* Type (Material type scale, Spline Sans) */
+  --font-family: "Spline Sans", system-ui, sans-serif;
 }
 
-a{
-            color: var(--accent);
-            text-decoration: none;
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--color-bg);
+  background-image: var(--bg-pattern);
+  background-repeat: repeat;
+  background-position: 0 0;
+  color: var(--color-text);
+  font-family: var(--font-family);
+  -webkit-font-smoothing: antialiased;
 }
 
-button{
-            background-color: rgb(9, 91, 48);
-            color: var(--text);
-            border: none;
-            padding: 0.5rem 1rem;
-            border-radius: 0.25rem;
-            cursor: pointer;
+[hidden] { display: none !important; }
+
+/* ---------- Type scale ---------- */
+.display-large  { font-size: 57px; line-height: 64px; font-weight: 600; letter-spacing: -0.25px; margin: 0; }
+.display-medium { font-size: 45px; line-height: 52px; font-weight: 600; margin: 0; }
+.headline-medium{ font-size: 28px; line-height: 36px; font-weight: 500; margin: 0; }
+.headline-small { font-size: 24px; line-height: 32px; font-weight: 500; margin: 0; }
+.title-large    { font-size: 22px; line-height: 28px; font-weight: 400; margin: 0; }
+.title-medium   { font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: 0.15px; margin: 0; }
+.body-large     { font-size: 16px; line-height: 24px; font-weight: 400; letter-spacing: 0.5px; margin: 0; }
+.label-large    { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: 0.1px; }
+.label-medium   { font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.5px; }
+
+/* ---------- Page header ---------- */
+.site-header {
+  padding-top: 47px;
+  text-align: center;
+  color: var(--color-text-inverse);
+}
+.site-header .headline-small { margin-top: 10px; }
+
+/* ---------- Help (?) button ---------- */
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: 500 14px/20px var(--font-family);
+  letter-spacing: 0.1px;
+  cursor: pointer;
+}
+.help-button {
+  position: fixed;
+  top: 24px;
+  right: 24px;
 }
 
-button:active {
-            background-color: rgb(7, 71, 37);
-            transform: scale(0.95);
+/* ---------- Tabs (Create game / Join game buttons) ---------- */
+.tabs {
+  display: flex;
+  justify-content: center;
+  gap: 26px;
+  margin-top: 20px;
+}
+.tab {
+  display: inline-block;
+  padding: 11px 23px;                           /* 12px 24px minus the 1px border */
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);             /* Option_boolean: solid white */
+  color: var(--color-text);
+  font: 500 14px/20px var(--font-family);
+  letter-spacing: 0.1px;
+  text-decoration: none;
+  cursor: pointer;
+}
+/* Flat hover: stroke only, no shadow */
+.tab:hover:not([aria-current="page"]):not([aria-pressed="true"]) {
+  border-color: rgba(0, 0, 0, 0.35);
+}
+/* Current page / open view: bolder 2px stroke, like a selected pill */
+.tab[aria-current="page"],
+.tab[aria-pressed="true"] {
+  border: 2px solid var(--color-text);
+  padding: 10px 22px;                           /* keeps the size steady */
 }
 
-nav { 
-    display: flex;
-    gap: 2rem;
-    max-height: 0;
-    opacity: 0;
+/* ---------- Panels ---------- */
+.panel {
+  width: min(901px, calc(100% - 48px));
+  margin: 40px auto 48px;
+  border-radius: var(--radius-sm);
+  padding: 33px 40px 14px;
+}
+.panel--create { background: var(--color-panel-create); padding-bottom: 33px; }
+.panel--join   { background: var(--color-panel-join); padding-bottom: 40px; }
+
+.panel-grid {
+  display: grid;
+  grid-template-columns: 451px 342px;
+  justify-content: space-between;
+  align-items: stretch;                /* both columns share one height */
+  column-gap: 28px;
+}
+
+/* Each column is a flex column, so its white footer bar can sit
+   flush on the bottom edge and line up with the other column's.   */
+.panel-col {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.field-label { display: block; margin-bottom: 5px; }
+
+/* ---------- Text input ---------- */
+.text-input {
+  display: block;
+  width: 100%;
+  padding: 12px 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-input-text);
+  font: 500 1rem/24px var(--font-family);      /* 16px, same as title-medium */
+  letter-spacing: 0.15px;
+}
+.text-input::placeholder { color: var(--color-input-placeholder); }
+.text-input:focus,
+.text-input:not(:placeholder-shown) {
+  border-color: var(--color-input-focus);
+  outline: none;
+}
+
+/* ---------- Nickname input + Save button (Figma 60:283 + 81:438) ---------- */
+.input-row {
+  display: flex;
+  align-items: stretch;                /* button matches the input height */
+  gap: 10px;
+  margin: 0;
+}
+.input-row .text-input { flex: 1; min-width: 0; }
+.save-button {
+  flex: none;
+  width: 121px;
+  padding: 12px 16px;
+  border: 1px solid var(--color-text);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: #232323;
+  font-family: var(--font-family);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.save-button:disabled {               /* nothing typed yet, or already saved */
+  border-color: transparent;
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* ---------- Settings box ---------- */
+.section-label { margin-top: 33px; margin-bottom: 7px; }
+
+.settings {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: var(--color-surface-60);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.settings-group { padding: 22px 0 0 24px; }
+.settings-group + .settings-group { padding-top: 15px; }
+.settings-group legend { float: left; width: 100%; padding: 0; }
+.settings-group .chip-row { clear: both; }
+fieldset.settings-group { border: 0; margin: 0; min-width: 0; }
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 16px 8px 0;
+  margin-left: -8px;
+}
+
+.settings-footer,
+.lobby-footer {
+  display: flex;
+  justify-content: center;
+  margin-top: auto;                    /* pinned to the bottom */
+  padding: 14px 0 13px;
+  background: var(--color-surface);
+}
+.settings-footer {
+  margin-top: 16px;
+  padding: 14px 0 13px;
+  background: var(--color-surface);
+}
+
+/* ---------- Option pill (Option_boolean) ---------- */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 24px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-60);         /* Selected=False */
+  color: var(--color-text-muted);
+  font: 500 14px/20px var(--font-family);
+  letter-spacing: 0.1px;
+  text-decoration: none;
+  cursor: pointer;
+}
+.pill.is-selected,                              /* Selected=True */
+.pill--action {
+  background: var(--color-surface);
+  border-color: var(--color-text);
+  color: var(--color-text);
+}
+
+/* Flat hover: stroke change only, no shadow or movement */
+.pill,
+.tab,
+.icon-button,
+.save-button,
+.copy-button {
+  transition: border-color 0.15s cubic-bezier(0.2, 0, 0, 1),
+              background-color 0.15s cubic-bezier(0.2, 0, 0, 1);
+}
+.pill:hover:not(:disabled):not(.is-disabled):not(.is-selected):not(.is-taken) {
+  border-color: rgba(0, 0, 0, 0.35);
+}
+.pill--action:hover:not(:disabled):not(.is-disabled) {
+  border-color: var(--color-text);
+}
+
+/* Unselected options once the choices are confirmed */
+.pill.is-disabled {
+  border: none;
+  padding: 9px 25px;                   /* same size as the 1px-border pill */
+  opacity: 0.4;
+  color: var(--color-text-locked);
+  pointer-events: none;
+}
+
+/* Round pages: "Choice Confirmed" saved state (filled, not greyed) */
+.pill--action.is-done:disabled {
+  opacity: 1;
+  background: var(--color-text);
+  border-color: var(--color-text);
+  color: var(--color-surface);
+}
+
+/* Confirm button before anything has changed */
+.pill:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* After "Confirm": the settings box dims and nothing in it is clickable */
+.is-locked fieldset { opacity: 0.6; }
+.is-locked [data-single-select] .pill { pointer-events: none; }
+
+/* ---------- Lobby ---------- */
+.lobby-header {
+  background: var(--color-surface);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  padding: 16px;
+  text-align: center;
+}
+.lobby-header .title-large { margin-top: 4px; }
+.copy-button {
+  margin-top: 6px;
+  width: 128px;
+  padding: 10px;
+  border: 1px solid var(--color-text);
+  border-radius: 99px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.player-list {
+  list-style: none;
+  margin: 0;
+  flex: 1;
+  min-height: 0;
+  padding: 16px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 16px;                           /* Frame 44 */
+  background: var(--color-surface-70);
+}
+.lobby {
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.lobby-footer { flex: none; }
+.player-user {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 16px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-text); /* Player_User2 pill */
+  border-radius: 99px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* The name itself is what gets the "…" when it is too long */
+.player-user > .title-medium {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.player-icon {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 99px;
+}
+.player-icon--red    { background: var(--color-player-red); }
+.player-icon--blue   { background: var(--color-player-blue); }
+.player-icon--yellow { background: var(--color-player-yellow); }
+
+/* ---------- Join view ---------- */
+.join-form {
+  max-width: 451px;
+  margin: 0 auto;
+}
+.join-form .field + .field { margin-top: 24px; }
+.join-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 32px;
+}
+
+/* ---------- How to Play dialog ---------- */
+.modal {
+  width: min(767px, calc(100% - 48px));
+  padding: 32px 30px 33px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+.modal::backdrop { background: rgba(0, 0, 0, 0.4); }
+.modal-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  border: 1px solid var(--color-text);
+}
+.modal h2,
+.card-how-to h2 { text-align: center; }
+.modal-media {
+  height: 428px;
+  margin-top: 16px;
+  background: var(--color-media-placeholder);
+}
+.modal ol,
+.card-how-to ol {
+  margin: 30px 0 0;
+  padding-left: 0;
+  list-style-position: inside;
+  text-align: center;
+}
+
+/* ---------- How to Play card (index) ---------- */
+.card-how-to {
+  width: min(767px, calc(100% - 48px));
+  margin: 30px auto 48px;
+  padding: 32px 30px 33px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+
+/* ---------- Round pages (round-1 … round-5) ----------
+   Same lavender panel as create-game; left sidebar = timer + players,
+   right = Round Screen (white header, interactive space, footer bar). */
+.site-header--compact { padding-top: 24px; }
+
+.panel--round { width: min(1180px, calc(100% - 48px)); }
+
+.round-grid {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  align-items: stretch;
+  column-gap: 28px;
+}
+
+.timer-wrap { display: flex; justify-content: center; padding-block: 20px; }
+
+/* Timer dial: solid purple pie that fills with lavender, sweeping
+   counter-clockwise from 12 o'clock as time runs out.
+   --elapsed goes 0 (full time left) -> 1 (time's up); script.js sets it
+   every second and @property lets it transition smoothly.            */
+@property --elapsed {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+.timer-dial {
+  --elapsed: 0;
+  width: 160px;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: conic-gradient(
+    var(--color-timer-base) 0turn calc((1 - var(--elapsed)) * 1turn),
+    var(--color-timer-wedge) 0 1turn
+  );
+  transition: --elapsed 1s linear;
+}
+.timer-text {
+  color: var(--color-surface);
+  font-size: 56px;
+  line-height: 1;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-family);
+  transition: color 0.3s;
+}
+/* Once most of the dial is lavender, switch to dark digits for contrast */
+.timer-dial.is-past-half .timer-text { color: var(--color-timer-ink-dark); }
+
+/* Ready badge on player cards + footer status (simulated lock-in) */
+.ready-badge {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-timer-base);
+  color: var(--color-surface);
+  font-size: 14px;
+  font-weight: 700;
+}
+.player-user.is-ready { border-color: var(--color-timer-base); }
+.status-label {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  letter-spacing: 0.1px;
+}
+.status-label.is-ready { color: var(--color-timer-base); font-weight: 600; }
+
+/* Main stage */
+.stage {
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.stage-header {
+  padding: 24px 24px 16px;
+  background: var(--color-surface);
+  color: var(--color-heading);
+  text-align: center;
+}
+.stage-header .headline-small { margin-top: 8px; }
+
+.stage-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 56px 24px;
+  background: var(--color-surface-60);
+}
+.stage-help {
+  position: absolute;
+  top: 17px;
+  right: 17px;
+}
+
+.adjective-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(140px, 1fr));
+  gap: 16px;
+}
+/* Round option pills (Round 1 adjectives + Round 2 colors): solid white,
+   flat stroke only on hover and when selected, no shadows */
+.adjective-pill {
+  position: relative;
+  padding: 14px 28px;
+  border: 1px solid transparent;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: 0.15px;
+}
+.adjective-pill.is-selected {
+  border: 2px solid var(--color-text);
+  padding: 13px 27px;                  /* keeps the size steady with the thicker border */
+}
+/* Disabled (locked in the last seconds) or taken: flat, borderless, muted */
+.adjective-pill.is-disabled,
+.adjective-pill:disabled {
+  border: none;
+  padding: 15px 29px;                  /* same size as the 1px-border pill */
+}
+
+.stage-footer { gap: 16px; margin-top: 0; align-items: center; }
+
+/* Round 2: text-only color pills + live preview */
+.adjective-badge {
+  display: inline-block;
+  margin-left: 8px;                    /* room after the colon */
+  padding: 4px 16px;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-weight: 600;
+  vertical-align: 1px;
+}
+.stage-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+/* Fill-in-the-blank phrase pill above the options */
+.phrase-pill {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+  padding: 10px 28px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 500;
+}
+.phrase-adjective { text-transform: lowercase; }
+.phrase-blank {
+  display: inline-block;
+  min-width: 3.2em;
+  min-height: 1em;
+  border-bottom: 2px dashed rgba(0, 0, 0, 0.35);   /* the empty "___" */
+  text-align: center;
+  line-height: 1;
+}
+.phrase-pill.is-filled .phrase-blank {
+  min-width: 0;
+  border-bottom: 2px solid var(--color-text);
+  font-weight: 600;
+}
+
+/* Taken by Player 2: purple-tinted, not clickable. No opacity on the
+   card itself, so the "Taken" badge stays crisp. */
+.color-pill.is-taken:disabled,
+.color-pill.is-taken.is-disabled {
+  opacity: 1;
+  background: var(--color-taken-tint);
+  border: none;
+  color: rgba(74, 53, 158, 0.6);
+  transition: none;
+  animation: none;
+  cursor: not-allowed;
+}
+.taken-tag {
+  position: absolute;
+  top: -13px;
+  right: -8px;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  border: 0;
+  box-shadow: none;
+  background: var(--color-taken);
+  color: var(--color-surface);
+  transition: none;
+  animation: none;                     /* snaps in, no fade */
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+/* ---------- Round 3: hue swatches + Polaroid preview ---------- */
+.hue-layout {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 48px;
+}
+.swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--swatch-cols, 5), var(--swatch-size));
+  grid-auto-rows: var(--swatch-size);
+  gap: var(--swatch-gap);
+  align-content: center;
+}
+/* Color_Hue: rounded color square. Flat stroke on hover and when picked. */
+.pill.swatch {
+  width: var(--swatch-size);
+  height: var(--swatch-size);
+  padding: 0;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: var(--radius-sm);
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  transition: outline-color 0.15s var(--ease-snappy);
+}
+.pill.swatch:hover:not(.is-disabled):not(.is-selected) {
+  border-color: rgba(0, 0, 0, 0.08);
+  outline-color: rgba(0, 0, 0, 0.35);
+}
+.pill.swatch.is-selected {
+  border-color: rgba(0, 0, 0, 0.08);
+  outline: 2.5px solid var(--color-text);
+}
+.pill.swatch.is-disabled { padding: 0; border: none; }
+
+/* White Polaroid card (Figma Preview 91:547) */
+.hue-preview {
+  margin: 0;
+  width: 444px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  padding: 20px 20px 24px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+.hue-preview-color {
+  align-self: stretch;
+  flex: 1;
+  min-height: 120px;
+  border-radius: var(--radius-sm);
+  background: var(--color-preview-empty);
+  transition: background-color 0.15s var(--ease-snappy);
+}
+.hue-preview-hex {
+  padding: 16px 18px;
+  border: 1px solid var(--color-hex-badge-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-hex-badge-bg);
+  color: var(--color-hex-badge-text);
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.hue-preview-hex:not(.is-filled) { color: var(--color-hex-muted); letter-spacing: 1px; }
+.hue-preview-hex.is-filled { color: var(--color-heading); }
+
+/* Small "Skip →" link in the bottom-right corner (presentation helper) */
+.skip-link {
+  position: fixed;
+  right: 16px;
+  bottom: 10px;
+  color: var(--color-surface);
+  opacity: 0.55;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  text-decoration: none;
+}
+.skip-link:hover,
+.skip-link:focus-visible { opacity: 1; text-decoration: underline; }
+
+/* ---------- Fit-to-window layout (desktop / laptop) ----------
+   The body is the outer wrapper: a full-height flex column.
+   Header and tabs keep their natural height; <main> takes the rest
+   and centers the card inside it. Spacing shrinks with the window
+   height (clamp + vh) so 768–900px tall screens never scroll.      */
+@media (min-width: 961px) and (min-height: 640px) {
+  body {
+    height: 100vh;
+    height: 100dvh;
     overflow: hidden;
-    transition: max-height 0.3s ease, opacity 0.3s ease;
+    display: flex;
+    flex-direction: column;
+  }
 
+  .site-header { padding-top: clamp(16px, 4.2vh, 47px); }
+  .site-header .display-large {
+    font-size: clamp(40px, 6.3vh, 57px);
+    line-height: 1.12;
+  }
+  .site-header .headline-small {
+    margin-top: clamp(2px, 0.8vh, 10px);
+    font-size: clamp(18px, 2.7vh, 24px);
+    line-height: 1.33;
+  }
+  .tabs { margin-top: clamp(10px, 2vh, 20px); }
+  .tab { padding-block: calc(clamp(8px, 1.3vh, 12px) - 1px); }
+  .tab[aria-current="page"],
+  .tab[aria-pressed="true"] { padding-block: calc(clamp(8px, 1.3vh, 12px) - 2px); }
+
+  main {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(12px, 3vh, 40px) 24px;
+  }
+
+  /* Cards never grow taller than the space <main> gives them */
+  .panel,
+  .card-how-to {
+    margin: 0;
+    max-height: 100%;
+    overflow: hidden;
+  }
+  .panel {
+    padding: clamp(16px, 3.4vh, 33px) 40px clamp(10px, 1.6vh, 14px);
+  }
+  .panel--join { padding-bottom: clamp(20px, 4vh, 40px); }
+
+  /* Create-game left column */
+  .section-label { margin-top: clamp(10px, 2.4vh, 33px); }
+  .settings-group { padding-top: clamp(6px, 1.6vh, 22px); }
+  .settings-group + .settings-group { padding-top: clamp(4px, 1.2vh, 15px); }
+  .chip-row { padding-block: clamp(4px, 0.8vh, 8px); }
+  .settings-footer {
+    margin-top: clamp(4px, 1vh, 16px);
+    padding-block: clamp(6px, 1.3vh, 14px);
+  }
+
+  /* Create-game lobby column */
+  .lobby-header { padding: clamp(8px, 1.6vh, 16px) 16px; }
+  .lobby-header .title-large { margin-top: 0; }
+  .copy-button { padding: clamp(6px, 1vh, 10px); }
+  .player-list {
+    min-height: 0;
+    padding-block: clamp(10px, 1.6vh, 16px);
+    gap: clamp(6px, 1.6vh, 16px);
+  }
+  .player-user { padding: clamp(6px, 1.5vh, 16px) 16px; }
+  .player-icon {
+    width: clamp(30px, 4.6vh, 44px);
+    height: clamp(30px, 4.6vh, 44px);
+  }
+  .panel--create { padding-bottom: clamp(16px, 3.4vh, 33px); }
+  .lobby-footer { padding-block: clamp(6px, 1.3vh, 14px); }
+
+  /* Round pages */
+  .site-header--compact { padding-top: clamp(10px, 2.4vh, 24px); }
+  .timer-wrap { padding-block: clamp(10px, 2vh, 20px); }
+  .timer-dial { width: clamp(110px, 18vh, 160px); }
+  .timer-text { font-size: clamp(40px, 6.5vh, 56px); }
+  .stage-header { padding: clamp(12px, 2.4vh, 24px) 24px clamp(8px, 1.6vh, 16px); }
+  .stage-header .display-medium { font-size: clamp(32px, 5vh, 45px); line-height: 1.15; }
+  .stage-header .headline-small { margin-top: clamp(2px, 0.8vh, 8px); }
+  .stage-body { padding-block: clamp(24px, 5vh, 56px); }
+  .stage-footer { margin-top: 0; }
+  .stage-content { gap: clamp(12px, 2.4vh, 24px); }
+  :root {
+    --swatch-size: clamp(30px, 5vh, 40px);
+    --swatch-gap: clamp(10px, 1.8vh, 20px);
+  }
+  .hue-preview { width: clamp(300px, 46vh, 444px); padding: clamp(12px, 2vh, 20px); gap: clamp(12px, 2.4vh, 24px); }
+  .hue-preview-hex { padding-block: clamp(8px, 1.6vh, 16px); }
+  /* Round panel fills the space under the header */
+  .panel--round { height: 100%; display: flex; flex-direction: column; }
+  .round-grid { flex: 1; min-height: 0; }
+
+  /* Join form */
+  .join-form .field + .field { margin-top: clamp(12px, 2.4vh, 24px); }
+  .join-actions { margin-top: clamp(16px, 3.2vh, 32px); }
+
+  /* How to Play card (index): the image area absorbs the squeeze */
+  .card-how-to {
+    display: flex;
+    flex-direction: column;
+    padding: clamp(16px, 3.2vh, 32px) 30px clamp(16px, 3.2vh, 33px);
+  }
+  .card-how-to .modal-media {
+    flex: 1 1 428px;
+    height: auto;
+    min-height: 120px;
+    max-height: 428px;
+  }
+  .card-how-to ol { margin-top: clamp(12px, 3vh, 30px); }
+
+  /* How to Play dialog (other pages) */
+  .modal {
+    max-height: calc(100vh - 48px);
+    padding-block: clamp(16px, 3.2vh, 32px);
+  }
+  .modal .modal-media { height: clamp(160px, 42vh, 428px); }
+  .modal ol { margin-top: clamp(12px, 3vh, 30px); }
 }
 
-nav.open {
-    max-height: 100px;
-    opacity: 1;
+/* ---------- Small screens ---------- */
+@media (max-width: 960px) {
+  .panel-grid,
+  .round-grid { grid-template-columns: 1fr; row-gap: 32px; }
+  .adjective-grid { grid-template-columns: repeat(2, minmax(120px, 1fr)); }
+  .hue-layout { flex-direction: column; align-items: center; }
+  .hue-preview { width: min(444px, 100%); height: 360px; }
+  .modal-media { height: 240px; }
 }

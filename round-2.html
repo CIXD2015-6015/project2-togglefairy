@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>varbatim · Round 2</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <main>
+    <section class="panel panel--create panel--round">
+      <div class="round-grid">
+
+        <!-- ========== Left sidebar: timer + players ========== -->
+        <aside class="panel-col lobby" aria-label="Timer and players">
+          <div class="lobby-header timer-wrap">
+            <!-- data-seconds sets the countdown length -->
+            <!-- Uses the Round Duration saved on create-game; 30s if opened directly -->
+            <div class="timer-dial" data-timer data-seconds="30" data-use-settings role="timer" aria-label="Time left">
+              <span class="timer-text" data-timer-text>30</span>
+            </div>
+          </div>
+          <ul class="player-list">
+            <li class="player-user" data-player="1"><span class="player-icon player-icon--red"></span><span class="title-medium" data-player1-name>niche username</span><span class="ready-badge" data-ready-badge hidden aria-label="Ready">✓</span></li>
+            <li class="player-user" data-player="2"><span class="player-icon player-icon--blue"></span><span class="title-medium">super duper niche username</span><span class="ready-badge" data-ready-badge hidden aria-label="Ready">✓</span></li>
+          </ul>
+        </aside>
+
+        <!-- ========== Right main stage (Round Screen) ========== -->
+        <!-- data-sim-delay: ms before the simulated Player 2 locks in
+             data-next-url: page to open automatically once everyone is ready
+             data-save-key: localStorage key for the confirmed pick -->
+        <div class="panel-col stage" data-confirm-scope data-sim-delay="2000" data-next-url="round-3.html"
+             data-save-key="varbatim-base-color">
+          <div class="stage-header">
+            <p class="display-medium">Round 2/5</p>
+            <!-- Adjective comes from Round 1 (localStorage), "Soft" if opened directly -->
+            <h2 class="headline-small">Pick a base color for: <span class="adjective-badge" data-fill="adjective">Soft</span></h2>
+          </div>
+
+          <div class="stage-body">
+            <button class="icon-button stage-help" type="button" data-open-help aria-label="How to play">?</button>
+
+            <div class="stage-content">
+              <!-- Fill-in-the-blank phrase: "retro ___" -> "retro blue" -->
+              <p class="phrase-pill" data-preview role="status">
+                <span class="phrase-adjective" data-fill="adjective">Soft</span>
+                <span class="phrase-blank" data-preview-blank aria-label="blank"></span>
+              </p>
+
+              <!-- Text-only color names. data-hex is the starting value saved for Round 3.
+                   After data-taken-delay ms, Player 2 "takes" data-taken-value
+                   (or another unselected color if the player already picked it). -->
+              <div class="adjective-grid color-grid" data-single-select aria-label="Base colors"
+                   data-taken-value="Coral" data-taken-delay="3500">
+                <button class="pill adjective-pill color-pill" type="button" data-value="Blue" data-hex="#2a6fee">Blue</button>
+                <button class="pill adjective-pill color-pill" type="button" data-value="Coral" data-hex="#ff6f61">Coral</button>
+                <button class="pill adjective-pill color-pill" type="button" data-value="Mint" data-hex="#4fd1a1">Mint</button>
+                <button class="pill adjective-pill color-pill" type="button" data-value="Amber" data-hex="#f2a93b">Amber</button>
+                <button class="pill adjective-pill color-pill" type="button" data-value="Lavender" data-hex="#b48cf2">Lavender</button>
+                <button class="pill adjective-pill color-pill" type="button" data-value="Teal" data-hex="#14a3a3">Teal</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-footer stage-footer">
+            <button class="pill pill--action" type="button" disabled data-confirm data-confirm-mode="choice"
+                    data-label-confirm="Confirm Choice" data-label-done="Choice Confirmed"
+                    data-label-change="Confirm Change">Confirm Choice</button>
+            <p class="status-label" data-round-status role="status" hidden></p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- Manual jump for presentations -->
+  <a class="skip-link" href="round-3.html">Skip →</a>
+
+  <!-- ========== How to Play dialog ========== -->
+  <dialog class="modal" id="how-to-play" aria-labelledby="how-to-play-title">
+    <button class="icon-button modal-close" type="button" data-close-help aria-label="Close">X</button>
+    <h2 class="headline-medium" id="how-to-play-title">How to Play</h2>
+    <div class="modal-media" aria-hidden="true"></div>
+    <ol class="headline-small">
+      <li>This is the first set of directions</li>
+    </ol>
+  </dialog>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,19 +1,54 @@
-<html>
-    <head>
-        <title>Project 2</title>
-        <link rel="stylesheet" href="style.css">
-    </head>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>varbatim</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
 
-    <body>
-    <!-- Main Content & Navigation -->
-  <h1>Project 2</h1>
-  <button id="click-button">Menu</button>
-  <nav id="menu"> 
-    <ul>
-      <li><a href="index.html">Home</a></li>
-      <li><a href="about.html">About</a></li>
-    </ul>
-    </nav>
+  <header class="site-header">
+    <h1 class="display-large">varbatim</h1>
+    <p class="headline-small">Building tokens one step at a time</p>
+  </header>
+
+  <nav class="tabs" aria-label="Game entry">
+    <a class="tab" href="create-game.html">Create Game</a>
+    <button class="tab" type="button" data-tab="join-view" data-tab-back="how-to-card"
+            aria-controls="join-view" aria-pressed="false">Join Game</button>
+  </nav>
+
+  <main>
+    <!-- ========== How to Play card (Join_Screen frame) ========== -->
+    <section id="how-to-card" class="card-how-to" data-panel>
+      <h2 class="headline-medium">How to Play</h2>
+      <div class="modal-media" aria-hidden="true"></div>
+      <ol class="headline-small">
+        <li>This is the first set of directions</li>
+      </ol>
+    </section>
+
+    <!-- ========== Join Game view ========== -->
+    <section id="join-view" class="panel panel--join" data-panel hidden>
+      <form class="join-form" action="round-1.html" method="get">
+        <div class="field">
+          <label class="field-label body-large" for="join-nickname">Nickname</label>
+          <input class="text-input" id="join-nickname" name="nickname" type="text"
+                 placeholder="Type your cool nickname" autocomplete="off" required>
+        </div>
+        <div class="field">
+          <label class="field-label body-large" for="room-code">Room Code</label>
+          <input class="text-input" id="room-code" name="room" type="text"
+                 placeholder="Paste the link or lobby code (e.g. BLUE22)" autocomplete="off" required>
+        </div>
+        <div class="join-actions">
+          <button class="pill pill--action" type="submit">Join Lobby</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
 </body>
-<script src="script.js"></script>
 </html>
