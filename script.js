@@ -4,6 +4,56 @@
 
 document.addEventListener("DOMContentLoaded", () => {
 
+  /* ---------- Ambient background shapes (every page) ----------
+     Exact shapes from Figma (page Direction2, nodes 127:651–127:665):
+     two asterisks, a capsule, a half-ring arc, two rounded triangles
+     and a dot. ~15 copies are scattered in a fixed layer behind the
+     game card; style.css colors them in low-contrast charcoal and
+     drifts each one with its own @keyframes timing.                */
+  const SHAPES = {
+    asterisk: ["0 0 451 455", '<path d="M266.875 451.846L211.199 313.582L47.1163 422.72L17.1798 379.228L155.437 268.326L0 237.067L9.12743 191.685L175.594 225.162L98.6915 34.1862L253.325 0L279.849 168.529L383.26 85.5763L435.627 164.307L305.008 251.187L450.355 280.417L441.229 325.799L300.134 297.425L324.897 454.774L266.875 451.846Z"/>'],
+    star: ["0 0 345 359", '<path d="M209.103 82.5146L268.939 14.4111L299.603 40.5L216.474 154.09L344.812 171.459L340.078 206.438L209.103 188.711V359H148.103V247.517L88.2666 329.28L34.1035 281.691L125.712 177.425L0 160.412L4.73438 125.434L148.103 144.836V0H209.103V82.5146Z"/>'],
+    capsule: ["0 0 149 314", '<rect width="149" height="314" rx="74.5"/>'],
+    arc: ["0 0 383 192", '<path d="M191.5 191.5C140.711 191.5 92.0021 171.324 56.0889 135.411C20.1757 99.4979 0 50.7889 0 0L77.4453 0C77.4453 30.2492 89.4621 57.8517 110.852 79.2412C132.241 100.631 161.252 112.647 191.501 112.647C221.75 112.647 250.761 100.631 272.15 79.2412C293.54 57.8517 305.555 30.2492 305.555 0L383 0C383 50.789 362.824 99.4979 326.911 135.411C290.998 171.324 242.289 191.5 191.5 191.5Z"/>'],
+    triangle: ["0 0 204 181", '<path d="M88.1271 3.74561C90.5043 -0.780669 96.7742 -1.31445 99.8823 2.74485L202.184 136.355C205.384 140.534 203.001 146.616 197.814 147.509L8.20229 180.14C2.48404 181.124 -1.88008 175.123 0.817829 169.986L88.1271 3.74561Z"/>'],
+    wedge: ["0 0 137 89", '<path d="M54.7188 1.4986C57.5663 -0.741763 61.6529 -0.438907 64.1391 2.19674L134.169 76.4362C139.021 81.5795 134.057 89.8532 127.235 87.9928L5.16115 54.6999C-0.386582 53.1868 -1.84467 46.0007 2.67463 42.4451L54.7188 1.4986Z"/>'],
+    dot: ["0 0 73 73", '<circle cx="36.5" cy="36.5" r="36.5"/>'],
+  };
+  // [shape, left %, top %, width px, start rotation deg, shade 1-3]
+  const SCATTER = [
+    ["asterisk",  4,  8, 190, -12, 2], ["capsule",  22, 70,  90,  35, 1],
+    ["dot",      14, 42,  34,   0, 3], ["arc",      70,  4, 220, 180, 1],
+    ["triangle", 86, 30, 130,  14, 2], ["star",     88, 72, 170,  20, 3],
+    ["wedge",    60, 86, 110, -18, 2], ["dot",      78, 52,  26,   0, 2],
+    ["arc",      -4, 82, 200,  25, 3], ["capsule",  94,  6,  70, -40, 3],
+    ["wedge",    38,  2,  96,  70, 1], ["star",     44, 88, 120,  -8, 1],
+    ["triangle",  2, 56, 100, -30, 1], ["dot",      52, 14,  22,   0, 3],
+    ["asterisk", 66, 64, 140,  40, 1], ["dot",      30, 30,  18,   0, 2],
+  ];
+  // One shared clock per browser tab: every page offsets the drift by the
+  // time since the first page opened, so shapes carry on where they were
+  // on the previous screen instead of jumping back to their start.
+  let bgAnimEpoch = Number(sessionStorage.getItem("bgAnimEpoch"));
+  if (!bgAnimEpoch) {
+    bgAnimEpoch = Date.now();
+    sessionStorage.setItem("bgAnimEpoch", String(bgAnimEpoch));
+  }
+  const bgElapsed = (Date.now() - bgAnimEpoch) / 1000;
+
+  const layer = document.createElement("div");
+  layer.className = "bg-shapes";
+  layer.setAttribute("aria-hidden", "true");
+  SCATTER.forEach(([name, x, y, w, rot, shade], i) => {
+    const [box, body] = SHAPES[name];
+    const el = document.createElement("span");
+    el.className = `bg-shape bg-shape--${shade} bg-shape--drift-${i % 3}`;
+    el.style.cssText = `left:${x}%;top:${y}%;width:${w}px;--rot:${rot}deg;` +
+      `--dur:${18 + ((i * 7) % 17)}s;--delay:${(-((i * 5.3) % 30) - bgElapsed).toFixed(2)}s;`;
+    el.innerHTML = `<svg viewBox="${box}" fill="currentColor">${body}</svg>`;
+    layer.append(el);
+  });
+  document.body.prepend(layer);
+
   const NICKNAME_KEY = "varbatim-nickname";
 
   /* ---------- Lobby progression (create-game.html) ----------
@@ -170,6 +220,8 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function saveChoice(scope) {
+    if (scope.querySelector("[data-token-input]")) { saveToken(scope); return; }
+    if (scope.hasAttribute("data-semantic")) { saveSemantic(scope); return; }
     const key = scope.dataset.saveKey;
     const pill = scope.querySelector("[data-single-select] .pill.is-selected");
     if (!pill) return;
@@ -190,6 +242,8 @@ document.addEventListener("DOMContentLoaded", () => {
        chainA_color {"value":"Lavender","hex":"#b48cf2","by":2}
        chainA_hue   {"value":"#6B4FC8","hex":"#6B4FC8","by":1}
        chainB_hue   {"value":"#2FA37A","hex":"#2FA37A","by":2}
+       chainB_token {"value":"mint-600","hex":"#2FA37A","mode":"Tailwind","by":1}
+       chainA_token {"value":"lavender-500","hex":"#6B4FC8","mode":"Tailwind","by":2}
      results.html can play both chains back from these keys.           */
   const randomItem = (list) => list[Math.floor(Math.random() * list.length)];
 
@@ -382,6 +436,402 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  /* ---------- Primary token (Round 4) ----------
+     Player 1 types "[color name]-[scale value]" for Chain B's hue.
+     The scale value must fit the token system saved on create-game:
+       Tailwind: 50, 100 ... 900, 950      Carbon: 10, 20 ... 100
+     A valid token turns Confirm on; editing after confirming flips it
+     to "Confirm Change". Player 2 (simulated) names Chain A's hue.   */
+  const SCALES = {
+    Tailwind: [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950],
+    Carbon: [10, 20, 30, 40, 50, 60, 70, 80, 90, 100],
+  };
+  const TOKEN_PATTERN = /^([a-z]+(?:-[a-z]+)*)-(\d+)$/;
+
+  // Round 5 dropdown options per token system (used by the mode pill tip too)
+  const SEMANTIC = {
+    Carbon: {
+      first: "Category", second: "Role", placeholder: "[category]-[role]",
+      categories: ["background", "layer", "text", "icon", "badge", "border"],
+      roles: ["primary", "secondary", "interactive", "danger", "success"],
+      tip: "Carbon semantic tokens read [category]-[role], e.g. background-primary or text-danger.",
+      hints: {
+        primary: "The main color for the most important thing.",
+        secondary: "A supporting color for less important things.",
+        interactive: "Shows something you can click or tap.",
+        danger: "Warns about errors or risky actions.",
+        success: "Shows that something went right.",
+      },
+    },
+    Tailwind: {
+      first: "Property", second: "Intent", placeholder: "[property]-[intent]",
+      categories: ["bg", "surface", "text", "icon", "icon-bg", "border"],
+      roles: ["primary", "secondary", "success", "danger", "warning", "disabled"],   // Figma Tailwind_RoleDropdown
+      tip: "Tailwind semantic tokens read [property]-[intent], e.g. bg-primary or text-danger.",
+      hints: {
+        primary: "The main brand color (like a button or link).",
+        secondary: "A supporting color for less important things.",
+        success: "Shows that something went right.",
+        danger: "Warns about errors or risky actions.",
+        warning: "Asks for attention before something goes wrong.",
+        disabled: "Shows something you can't use right now.",
+      },
+    },
+  };
+
+  function tokenMode() {
+    return /tailwind/i.test(readSettings().tokenSystem || "") ? "Tailwind" : "Carbon";
+  }
+
+  // "Mint Green " -> "mint-green"
+  const slug = (text) => String(text || "").trim().toLowerCase().replace(/[\s_]+/g, "-");
+
+  // Scale step that fits a color's lightness (light -> small number)
+  function scaleFor(hex, mode) {
+    const steps = SCALES[mode];
+    const light = hex ? hexToHsl(hex)[2] : 50;
+    const t = Math.min(Math.max((95 - light) / 80, 0), 1);
+    return steps[Math.round(t * (steps.length - 1))];
+  }
+
+  function chainHex(chain, fallback) {
+    return readPick(`chain${chain}_hue`).hex || fallback;
+  }
+
+  // Polaroid filled from an earlier round: <figure data-chain-hue="B">
+  document.querySelectorAll("[data-chain-hue]").forEach((fig) => {
+    const hex = chainHex(fig.dataset.chainHue, fig.dataset.baseHex || "#2FA37A").toUpperCase();
+    const block = fig.querySelector("[data-preview-color]");
+    const label = fig.querySelector("[data-preview-hex]");
+    if (block) block.style.background = hex;
+    if (label) { label.textContent = hex; label.classList.add("is-filled"); }
+  });
+
+  // In-game guides: saved as "On"/"Off" (shown as Enabled/Disabled); on by default
+  const guidesOn = () => !/^(off|disabled)$/i.test(readSettings().guides || "On");
+
+  // Mode pill: "Tailwind" or "Carbon". With guides on, hovering it shows the scale.
+  document.querySelectorAll("[data-mode-badge]").forEach((el) => {
+    const mode = tokenMode();
+    const name = el.querySelector("[data-mode-name]");
+    if (name) name.textContent = mode;
+    const tip = el.querySelector("[data-mode-tip]");
+    if (!tip) return;
+    if (!guidesOn()) { tip.remove(); return; }          // hard mode: no tooltip
+    const steps = SCALES[mode];
+    tip.textContent = el.dataset.modeTipKind === "semantic"
+      ? SEMANTIC[mode].tip                               // Round 5: naming pattern
+      : `${mode} accepts: ${steps.join(", ")} (${steps[0]} is lightest, ${steps[steps.length - 1]} is darkest).`;
+    el.classList.add("has-tip");
+    el.tabIndex = 0;
+    el.setAttribute("aria-describedby", tip.id);
+  });
+
+  function tokenParts(scope) {
+    const input = scope.querySelector("[data-token-input]");
+    const chain = scope.dataset.tokenChain || "B";
+    const fig = scope.querySelector("[data-chain-hue]");
+    const hex = chainHex(chain, (fig && fig.dataset.baseHex) || "#2FA37A").toUpperCase();
+    const mode = tokenMode();
+    const colorName = slug(readPick(`chain${chain}_color`).value) || "mint";
+    return { input, hint: scope.querySelector("[data-token-hint]"), chain, hex, mode, colorName };
+  }
+
+  // Returns the clean token, or "" with the hint explaining what's wrong
+  function checkToken(scope, showErrors = true) {
+    const { input, hint, mode, hex, colorName } = tokenParts(scope);
+    const value = slug(input.value);
+    let error = "";
+    let token = "";
+
+    // Hint stays empty unless something is wrong. In-game guides on: point
+    // to the mode pill's scale tooltip; off: a short note only.
+    if (value) {
+      const match = value.match(TOKEN_PATTERN);
+      if (match && SCALES[mode].includes(Number(match[2]))) token = value;
+      else error = guidesOn()
+        ? `Invalid format — hover over ${mode} to see the scale guide`
+        : "Invalid token name or scale value";
+    }
+
+    const bad = Boolean(error) && showErrors;
+    input.classList.toggle("is-invalid", bad);
+    input.setAttribute("aria-invalid", String(bad));
+    if (hint) {
+      hint.textContent = bad ? error : "";
+      hint.classList.toggle("is-error", bad);
+    }
+    return token;
+  }
+
+  function saveToken(scope) {
+    const { input, chain, hex, mode } = tokenParts(scope);
+    const token = checkToken(scope);
+    if (!token) return;
+    input.value = token;
+    const pick = { value: token, hex, mode };
+    if (scope.dataset.saveKey) localStorage.setItem(scope.dataset.saveKey, JSON.stringify(pick));
+    if (scope.dataset.chainStep !== "token") return;
+
+    // Player 1 names this chain; Player 2 (simulated) names the other one
+    saveStep(`chain${chain}_token`, pick, 1);
+    const other = chain === "B" ? "A" : "B";
+    const otherHex = chainHex(other, "#6B4FC8").toUpperCase();
+    const otherName = slug(readPick(`chain${other}_color`).value) || "lavender";
+    saveStep(`chain${other}_token`,
+      { value: `${otherName}-${scaleFor(otherHex, mode)}`, hex: otherHex, mode }, 2);
+  }
+
+  // Time ran out with no valid token: fill in one that fits the color
+  function autoToken(scope) {
+    const { input, hex, mode, colorName } = tokenParts(scope);
+    if (!checkToken(scope, false)) input.value = `${colorName}-${scaleFor(hex, mode)}`;
+    checkToken(scope);
+  }
+
+  document.querySelectorAll("[data-confirm-scope]").forEach((scope) => {
+    const input = scope.querySelector("[data-token-input]");
+    if (!input) return;
+    checkToken(scope);
+
+    input.addEventListener("input", () => {
+      if (scope.classList.contains("is-locked")) return;
+      const token = checkToken(scope, false);          // no red while still typing a valid shape
+      const { button, labels } = confirmParts(scope);
+      if (scope.classList.contains("is-confirmed")) {
+        scope.classList.remove("is-confirmed");
+        button.classList.remove("is-done");
+        button.textContent = labels.change;            // "Confirm Change"
+        resetReady(scope);
+      }
+      button.disabled = !token;
+    });
+
+    // Leaving the field (or pressing Enter) shows what's wrong, if anything
+    input.addEventListener("blur", () => {
+      const token = checkToken(scope);
+      if (token) input.value = token;
+    });
+    input.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter") return;
+      event.preventDefault();
+      const token = checkToken(scope);
+      const { button } = confirmParts(scope);
+      if (token && !button.disabled) button.click();
+    });
+  });
+
+
+  /* ---------- Semantic token (Round 5) ----------
+     Player 1 gets Chain A's primary token (named by Player 2 in Round 4),
+     paints one part of the sample "Completed!" card with its #HEX and
+     builds a semantic name from two dropdowns:
+       Carbon:   Category-Role      e.g. background-primary
+       Tailwind: Property-Intent    e.g. bg-primary
+     Card and first dropdown stay in sync both ways. Saves
+       varbatim-semantic-token / chainA_semantic (Player 1) and a
+       simulated chainB_semantic (Player 2), e.g.
+       {"value":"background-primary","element":"Card_Background",
+        "category":"background","role":"primary","primary":"lavender-60",
+        "hex":"#6B4FC8","mode":"Carbon","by":1}                       */
+  // Card region <-> first-dropdown option (same position in both systems).
+  // Icon = checkmark stroke, Icon_Fill = circle behind it (badge / icon-bg).
+  // Card_Border has no click area: picking "border" paints the card's stroke.
+  const SLOT_REGION = ["Card_Background", "Text_bg", "Text", "Icon", "Icon_Fill", "Card_Border"];
+  const REGION_SLOT = Object.fromEntries(SLOT_REGION.map((r, i) => [r, i]));
+
+  // Chain A's primary token from Round 4 (fallback when opened directly)
+  function incomingToken(chain) {
+    const saved = readPick(`chain${chain}_token`);
+    const hex = (saved.hex || chainHex(chain, "#6B4FC8")).toUpperCase();
+    return { value: saved.value || "lavender-60", hex };
+  }
+
+  function semanticParts(scope) {
+    const mode = tokenMode();
+    const first = scope.querySelector('[data-dropdown="first"]');
+    const second = scope.querySelector('[data-dropdown="second"]');
+    return {
+      mode, conf: SEMANTIC[mode], first, second,
+      card: scope.querySelector("[data-ui-card]"),
+      preview: scope.querySelector("[data-semantic-preview]"),
+      hint: scope.querySelector("[data-semantic-hint]"),
+      token: incomingToken(scope.dataset.tokenChain || "A"),
+    };
+  }
+
+  const dropValue = (dd) => dd.dataset.value || "";
+
+  function setDropdown(dd, value, fallbackLabel) {
+    dd.dataset.value = value || "";
+    dd.classList.toggle("has-value", Boolean(value));
+    dd.querySelector("[data-dropdown-value]").textContent = value || fallbackLabel;
+    dd.querySelectorAll(".dropdown-option").forEach((o) =>
+      o.setAttribute("aria-selected", String(o.dataset.value === value)));
+  }
+
+  function closeDropdowns(except) {
+    document.querySelectorAll(".dropdown.is-open").forEach((dd) => {
+      if (dd === except) return;
+      dd.classList.remove("is-open");
+      dd.querySelector("[data-dropdown-toggle]").setAttribute("aria-expanded", "false");
+      dd.querySelector("[data-dropdown-menu]").hidden = true;
+    });
+  }
+
+  // Re-draw card highlight, labels, preview pill and hint from current state
+  function renderSemantic(scope) {
+    const { conf, first, second, card, preview, hint } = semanticParts(scope);
+    const cat = dropValue(first);
+    const role = dropValue(second);
+    setDropdown(first, cat, conf.first);
+    setDropdown(second, role, conf.second);
+    second.querySelector("[data-dropdown-toggle]").disabled = !cat;
+
+    if (card.dataset.target) card.setAttribute("aria-description", `${card.dataset.target} colored`);
+    preview.textContent = cat && role ? `${cat}-${role}` : `${cat || conf.placeholder.split("-")[0]}-${role || conf.placeholder.split("-")[1]}`;
+    preview.classList.toggle("is-filled", Boolean(cat && role));
+    if (hint) hint.textContent = guidesOn() && role ? conf.hints[role] : "";
+  }
+
+  // Any change after confirming flips the button to "Confirm Change"
+  function semanticChanged(scope) {
+    renderSemantic(scope);
+    const { first, second } = semanticParts(scope);
+    const { button, labels } = confirmParts(scope);
+    if (scope.classList.contains("is-confirmed")) {
+      scope.classList.remove("is-confirmed");
+      button.classList.remove("is-done");
+      button.textContent = labels.change;
+      resetReady(scope);
+    }
+    button.disabled = !(dropValue(first) && dropValue(second));
+  }
+
+  function pickRegion(scope, region) {
+    const { conf, first, card } = semanticParts(scope);
+    card.dataset.target = region;
+    first.dataset.value = conf.categories[REGION_SLOT[region]];
+    semanticChanged(scope);
+  }
+
+  function pickCategory(scope, value) {
+    const { conf, first, card } = semanticParts(scope);
+    card.dataset.target = SLOT_REGION[conf.categories.indexOf(value)];
+    first.dataset.value = value;
+    semanticChanged(scope);
+  }
+
+  function saveSemantic(scope) {
+    const { mode, conf, first, second, card, token } = semanticParts(scope);
+    const category = dropValue(first);
+    const role = dropValue(second);
+    if (!category || !role) return;
+    const pick = {
+      value: `${category}-${role}`, element: card.dataset.target, category, role,
+      primary: token.value, hex: token.hex, mode,
+    };
+    if (scope.dataset.saveKey) localStorage.setItem(scope.dataset.saveKey, JSON.stringify(pick));
+    if (scope.dataset.chainStep !== "semantic") return;
+
+    // Player 1 works on this chain; Player 2 (simulated) places the other one
+    const chain = scope.dataset.tokenChain || "A";
+    const other = chain === "A" ? "B" : "A";
+    saveStep(`chain${chain}_semantic`, pick, 1);
+    const theirs = incomingToken(other);
+    const slot = Math.floor(Math.random() * conf.categories.length);
+    const theirRole = randomItem(conf.roles);
+    saveStep(`chain${other}_semantic`, {
+      value: `${conf.categories[slot]}-${theirRole}`, element: SLOT_REGION[slot],
+      category: conf.categories[slot], role: theirRole,
+      primary: theirs.value, hex: theirs.hex, mode,
+    }, 2);
+  }
+
+  // Time ran out: fill whatever is missing at random
+  function autoSemantic(scope) {
+    const { conf, first, second, card } = semanticParts(scope);
+    if (!dropValue(first)) {
+      const slot = card.dataset.target ? REGION_SLOT[card.dataset.target] : Math.floor(Math.random() * conf.categories.length);
+      if (!card.dataset.target) card.dataset.target = SLOT_REGION[slot];
+      first.dataset.value = conf.categories[slot];
+    }
+    if (!dropValue(second)) second.dataset.value = randomItem(conf.roles);
+    renderSemantic(scope);
+  }
+
+  document.querySelectorAll("[data-confirm-scope][data-semantic]").forEach((scope) => {
+    const { conf, first, second, card, token } = semanticParts(scope);
+
+    // Incoming token name + color everywhere on the page
+    scope.querySelectorAll("[data-primary-token]").forEach((el) => { el.textContent = token.value; });
+    const swatch = scope.querySelector("[data-token-swatch]");
+    if (swatch) swatch.style.background = token.hex;
+    card.style.setProperty("--token-hex", token.hex);
+
+    // Build the two option lists for this token system
+    [[first, conf.categories, pickCategory], [second, conf.roles, (s, v) => {
+      second.dataset.value = v; semanticChanged(s);
+    }]].forEach(([dd, options, onPick]) => {
+      const menu = dd.querySelector("[data-dropdown-menu]");
+      const toggle = dd.querySelector("[data-dropdown-toggle]");
+      options.forEach((value) => {
+        const li = document.createElement("li");
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "dropdown-option";
+        b.role = "option";
+        b.dataset.value = value;
+        b.textContent = value;
+        b.setAttribute("aria-selected", "false");
+        b.addEventListener("click", () => {
+          if (scope.classList.contains("is-locked")) return;
+          closeDropdowns();
+          toggle.focus();
+          onPick(scope, value);
+        });
+        li.append(b);
+        menu.append(li);
+      });
+
+      toggle.addEventListener("click", () => {
+        if (scope.classList.contains("is-locked") || toggle.disabled) return;
+        const open = !dd.classList.contains("is-open");
+        closeDropdowns(dd);
+        dd.classList.toggle("is-open", open);
+        toggle.setAttribute("aria-expanded", String(open));
+        menu.hidden = !open;
+        if (!open) return;
+        (menu.querySelector('[aria-selected="true"]') || menu.querySelector(".dropdown-option")).focus();
+      });
+
+      // Arrow keys move through options, Escape closes
+      dd.addEventListener("keydown", (event) => {
+        const items = [...menu.querySelectorAll(".dropdown-option")];
+        const i = items.indexOf(document.activeElement);
+        if (event.key === "Escape" && dd.classList.contains("is-open")) { closeDropdowns(); toggle.focus(); }
+        else if (i > -1 && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
+          event.preventDefault();
+          items[(i + (event.key === "ArrowDown" ? 1 : items.length - 1)) % items.length].focus();
+        }
+      });
+    });
+
+    // Click a region of the sample card (innermost wins: Text over Text_bg)
+    card.addEventListener("click", (event) => {
+      if (scope.classList.contains("is-locked")) return;
+      const region = event.target.closest("[data-region]");
+      if (region) pickRegion(scope, region.dataset.region);
+    });
+
+    renderSemantic(scope);
+  });
+
+  // Click anywhere else closes an open dropdown
+  document.addEventListener("click", (event) => {
+    if (!event.target.closest(".dropdown")) closeDropdowns();
+  });
+
   /* ---------- Option pills: single-select per group ---------- */
   document.querySelectorAll("[data-single-select]").forEach((group) => {
     group.addEventListener("click", (event) => {
@@ -482,10 +932,15 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     const { button } = confirmParts(scope);
     if (button) button.disabled = true;
+    const input = scope.querySelector("[data-token-input]");
+    if (input) input.readOnly = true;                 // Round 4: no more typing
+    if (scope.hasAttribute("data-semantic")) closeDropdowns();   // Round 5: dropdowns frozen
   }
 
   function finishRound(scope) {
     lockRound(scope);
+    if (scope.querySelector("[data-token-input]")) autoToken(scope);
+    if (scope.hasAttribute("data-semantic")) autoSemantic(scope);
     const group = scope.querySelector("[data-single-select]");
     if (group && !group.querySelector(".pill.is-selected")) {
       const options = [...group.querySelectorAll(".pill:not(.is-taken)")];

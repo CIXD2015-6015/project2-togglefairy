@@ -44,6 +44,16 @@
   --swatch-gap: 20px;
   --color-timer-ink-dark: #282828;         /* timer digits once the dial is mostly lavender */
   --color-heading: #212121;                /* Round Counter text */
+  --color-mode-badge: #643792;             /* Token_System pill (Figma 117:965) */
+  --color-error: #b3261e;                  /* M3 error: invalid token */
+  --color-tooltip-bg: #212121;             /* "primary token" tooltip */
+  --color-ui-grey: #d9d9d9;                /* Round 5 sample card fills (Figma 113:912) */
+  --color-ui-ink: #383838;                 /* Round 5 sample card text + icon */
+  --color-dropdown-disabled: #f6f6f6;      /* Carbon_Role Disabled (Figma 113:879) */
+  --color-dropdown-disabled-text: rgba(33, 33, 33, 0.65);
+  --color-chip-swatch: #939393;            /* token chip swatch before a color loads */
+  --radius-card: 7px;                      /* Card_Background */
+  --color-row-hover: #f2f2f2;              /* dropdown option hover / selected row */
 
   /* Radii */
   --radius-sm: 4px;
@@ -724,6 +734,137 @@ fieldset.settings-group { border: 0; margin: 0; min-width: 0; }
 .hue-preview-hex:not(.is-filled) { color: var(--color-hex-muted); letter-spacing: 1px; }
 .hue-preview-hex.is-filled { color: var(--color-heading); }
 
+/* ---------- Round 4: primary token ---------- */
+.visually-hidden {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Underlined term with a hover / focus tooltip */
+.term {
+  position: relative;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  cursor: help;
+}
+.term:focus-visible { outline: 2px solid var(--color-timer-base); outline-offset: 2px; border-radius: 2px; }
+.term-tip {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 10px);
+  left: 50%;
+  translate: -50% 0;
+  width: 300px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--color-tooltip-bg);
+  color: var(--color-text-inverse);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: 0.25px;
+  text-align: left;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.15s var(--ease-snappy), visibility 0.15s;
+}
+.term-tip::before {                    /* little arrow pointing up at the term */
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  translate: -50% 0;
+  rotate: 45deg;
+  background: inherit;
+}
+.term:hover .term-tip,
+.term:focus .term-tip,
+.has-tip:hover .term-tip,
+.has-tip:focus .term-tip { opacity: 1; visibility: visible; }
+/* Opens upward, right-aligned (mode pill in the bottom-right corner) */
+.term-tip--above {
+  top: auto;
+  bottom: calc(100% + 10px);
+  left: auto;
+  right: 0;
+  translate: none;
+  width: 280px;
+}
+.term-tip--above::before { top: auto; bottom: -5px; left: auto; right: 28px; translate: none; }
+
+.token-layout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+/* "Adjective Color" pill (Figma 99:524) */
+.chain-pill {
+  margin: 0;
+  padding: 16px 18px;
+  border: 1px solid var(--color-text);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-heading);
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 500;
+  text-transform: lowercase;
+}
+/* Smaller Polaroid (Figma Preview 99:520, 308 x 285) */
+.hue-preview--compact { width: 308px; gap: 16px; padding: 14px 14px 16px; }
+.hue-preview--compact .hue-preview-color { flex: none; height: 186px; }
+.hue-preview--compact .hue-preview-hex { padding: 11px 13px; font-size: 17px; line-height: 22px; }
+
+/* Primary_TypeInput (Figma 103:557): 249px wide, hint underneath */
+.token-field {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.token-input { width: 249px; text-align: center; }
+.token-input.is-invalid { border-color: var(--color-error); }
+.token-input[readonly] { background: var(--color-surface-70); cursor: not-allowed; }
+.token-hint {
+  max-width: 340px;
+  margin: 0;
+  min-height: 16px;                    /* empty unless there's an error: no layout jump */
+  color: var(--color-error);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0.4px;
+  text-align: center;
+}
+.token-hint.is-error { color: var(--color-error); }
+
+/* Token_System badge, bottom-right of the stage (Figma 117:965) */
+.mode-badge {
+  position: absolute;
+  right: 17px;
+  bottom: 17px;
+  padding: 10px 16px;
+  border-radius: var(--radius-pill);
+  background: var(--color-mode-badge);
+  color: var(--color-text-inverse);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  letter-spacing: 0.1px;
+}
+.mode-badge.has-tip { cursor: help; }
+.mode-badge.has-tip:focus-visible { outline: 2px solid var(--color-text); outline-offset: 2px; }
+
 /* Small "Skip →" link in the bottom-right corner (presentation helper) */
 .skip-link {
   position: fixed;
@@ -834,6 +975,11 @@ fieldset.settings-group { border: 0; margin: 0; min-width: 0; }
   }
   .hue-preview { width: clamp(300px, 46vh, 444px); padding: clamp(12px, 2vh, 20px); gap: clamp(12px, 2.4vh, 24px); }
   .hue-preview-hex { padding-block: clamp(8px, 1.6vh, 16px); }
+  .token-layout { gap: clamp(10px, 2vh, 24px); }
+  .chain-pill { padding-block: clamp(8px, 1.4vh, 16px); font-size: clamp(20px, 2.8vh, 24px); }
+  .hue-preview--compact { width: clamp(240px, 36vh, 308px); padding: clamp(10px, 1.6vh, 14px); gap: clamp(8px, 1.6vh, 16px); }
+  .hue-preview--compact .hue-preview-color { height: clamp(100px, 20vh, 186px); }
+  .hue-preview--compact .hue-preview-hex { padding-block: clamp(6px, 1.2vh, 11px); }
   /* Round panel fills the space under the header */
   .panel--round { height: 100%; display: flex; flex-direction: column; }
   .round-grid { flex: 1; min-height: 0; }
@@ -873,4 +1019,435 @@ fieldset.settings-group { border: 0; margin: 0; min-width: 0; }
   .hue-layout { flex-direction: column; align-items: center; }
   .hue-preview { width: min(444px, 100%); height: 360px; }
   .modal-media { height: 240px; }
+}
+
+
+/* ==========================================================
+   Round 5: place and name a semantic token
+   (Figma Round5_Carbon 103:559 / Round5_Tailwind 113:826)
+   ========================================================== */
+.token-name { font-weight: 600; }
+
+.semantic-layout {
+  display: flex;
+  align-items: stretch;                    /* sample card = dropdown panel height */
+  justify-content: center;
+  gap: 40px;
+}
+
+/* ---- Sample UI card: Card_Background / Icon_Fill / Icon / Text_bg / Text ----
+   Black-and-white until a region is picked. The picked region gets the
+   incoming #HEX (--token-hex); hover shows a solid purple outline. */
+.ui-card {
+  --token-hex: #6b4fc8;
+  flex: none;
+  width: 260px;
+  min-height: 300px;                       /* height comes from the dropdown panel */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 36px;
+  border: 4px solid transparent;               /* "border" pick paints this */
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  cursor: pointer;
+  transition: background-color 0.15s var(--ease-snappy), border-color 0.15s var(--ease-snappy),
+              outline-color 0.15s var(--ease-snappy);
+}
+.ui-icon-fill {
+  width: 46%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border: 3px solid var(--color-ui-ink);
+  border-radius: 50%;
+  background: var(--color-ui-grey);
+}
+.ui-icon { width: 62%; height: 62%; stroke: var(--color-ui-ink); overflow: visible; pointer-events: none; }
+.ui-icon path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.ui-icon-mark { stroke-width: 2.4; pointer-events: none; }
+.ui-icon-hit { stroke: transparent; stroke-width: 7; pointer-events: stroke; cursor: pointer; }
+.ui-text-bg {
+  padding: 14px 22px;                      /* roomy pill: easy to hit outside the word */
+  border-radius: var(--radius-pill);
+  background: var(--color-ui-grey);
+}
+.ui-text {
+  display: block;
+  color: var(--color-ui-ink);
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.ui-icon-fill,
+.ui-text-bg,
+.ui-text,
+.ui-icon {
+  transition: background-color 0.15s var(--ease-snappy), color 0.15s var(--ease-snappy),
+              stroke 0.15s var(--ease-snappy), outline-color 0.15s var(--ease-snappy);
+}
+
+/* Flat hover: a solid deep-purple outline on the innermost region only */
+[data-region] { outline: 2px solid transparent; outline-offset: 4px; }
+.ui-text-bg, .ui-icon-fill { outline-offset: 3px; }
+.ui-text { outline-offset: 2px; border-radius: 2px; }
+.ui-icon { outline-offset: 2px; border-radius: 4px; }
+[data-region]:hover:not(:has([data-region]:hover)) { outline-color: var(--color-taken); }
+.is-locked [data-region],
+.is-locked .ui-card { cursor: default; }
+.is-locked [data-region]:hover { outline-color: transparent; }
+
+/* Picked region: painted with the token color (no extra outline) */
+.ui-card[data-target="Card_Background"] { background: var(--token-hex); }
+.ui-card[data-target="Card_Border"]     { border-color: var(--token-hex); }
+.ui-card[data-target="Text_bg"] .ui-text-bg     { background: var(--token-hex); }
+.ui-card[data-target="Text"] .ui-text           { color: var(--token-hex); }
+.ui-card[data-target="Icon_Fill"] .ui-icon-fill { background: var(--token-hex); }
+.ui-card[data-target="Icon"] .ui-icon           { stroke: var(--token-hex); }
+
+/* ---- Right side: token chip + dropdown card ---- */
+.semantic-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+/* Frame 45 (113:917): swatch + token name, straddles the card's top edge
+   (absolute, so the card's top lines up with the sample card's top) */
+.token-chip {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 50%;
+  translate: -50% -50%;
+  margin: 0;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 20px;                       /* room between swatch, label and border */
+  border: 2px solid var(--color-text);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-heading);
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 500;
+}
+.token-chip-swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  background: var(--color-chip-swatch);
+}
+/* Frame 50 (113:916): white card, labels + two dropdowns */
+.semantic-card {
+  flex: 1;
+  width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 44px 40px 24px;                 /* top clears the half of the token chip */
+  border-radius: 12px;
+  background: var(--color-surface);
+}
+.semantic-field { display: flex; flex-direction: column; gap: 8px; }
+.semantic-label {
+  margin: 0;
+  color: var(--color-timer-ink-dark);
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 500;
+}
+
+/* ---- Custom dropdown: flat Option_boolean treatment, input shape ----
+   White fill, 4px corners (like the Figma dropdowns and text inputs, so
+   they read differently from action pills), 1px hover stroke (0.15s),
+   2px black stroke when open or filled, no shadows anywhere. */
+.dropdown { position: relative; align-self: flex-start; }
+.dropdown-toggle {
+  min-width: 190px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 11px 16px 11px 18px;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-heading);
+  font: 500 18px/24px var(--font-family);
+  cursor: pointer;
+  transition: border-color 0.15s var(--ease-snappy), background-color 0.15s var(--ease-snappy);
+}
+.dropdown-toggle:hover:not(:disabled) { border-color: rgba(0, 0, 0, 0.55); }
+.dropdown.is-open .dropdown-toggle,
+.dropdown.has-value .dropdown-toggle {
+  border: 2px solid var(--color-text);
+  padding: 10px 15px 10px 17px;             /* size stays the same with the thicker stroke */
+}
+.dropdown:not(.has-value) [data-dropdown-value] { color: var(--color-text-muted); }
+.dropdown-toggle:disabled {
+  background: var(--color-dropdown-disabled);
+  color: var(--color-dropdown-disabled-text);
+  cursor: not-allowed;
+}
+.dropdown-toggle:focus-visible { outline: 2px solid var(--color-timer-base); outline-offset: 2px; }
+.dropdown-caret {
+  width: 18px;
+  height: 12px;
+  fill: currentColor;
+  transition: rotate 0.15s var(--ease-snappy);
+}
+.dropdown.is-open .dropdown-caret { rotate: 180deg; }
+
+.dropdown-menu {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 4px);                   /* always opens downward */
+  bottom: auto;
+  left: 0;
+  min-width: 100%;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border: 2px solid var(--color-text);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+.dropdown-option {
+  width: 100%;
+  display: block;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--color-surface);
+  color: var(--color-heading);
+  font: 500 16px/22px var(--font-family);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s var(--ease-snappy), background-color 0.15s var(--ease-snappy);
+}
+/* Borderless rows: subtle gray fill on hover; the picked row stays gray + bold */
+.dropdown-option:hover,
+.dropdown-option[aria-selected="true"] { background: var(--color-row-hover); }
+.dropdown-option[aria-selected="true"] { font-weight: 600; }
+/* Role / Intent options read "Primary", "Secondary"... like Figma;
+   the token preview keeps them lowercase (bg-primary) */
+[data-dropdown="second"] .dropdown-option,
+[data-dropdown="second"].has-value [data-dropdown-value] { text-transform: capitalize; }
+.dropdown-option:focus-visible { outline: 2px solid var(--color-timer-base); outline-offset: 1px; }
+
+/* Last 3 seconds: dropdowns frozen */
+.is-locked .dropdown-toggle { pointer-events: none; }
+
+/* Live preview pill: "background-primary" / "bg-primary" */
+.semantic-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding-top: 4px;
+}
+.semantic-preview-pill {
+  margin: 0;
+  padding: 8px 20px;
+  border: 1px solid rgba(0, 0, 0, 0.35);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-hex-muted);
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 600;
+  font-variant-ligatures: none;
+}
+.semantic-preview-pill.is-filled {
+  border: 2px solid var(--color-text);
+  padding: 7px 19px;
+  background: var(--color-text);
+  color: var(--color-surface);
+}
+.semantic-hint {
+  min-height: 16px;
+  margin: 8px 0 0;                         /* breathing room under the token pill */
+  color: var(--color-text-muted);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0.4px;
+  text-align: center;
+}
+
+/* Fit the 768–900px tall laptop window */
+@media (min-width: 961px) and (min-height: 640px) {
+  .semantic-layout { gap: clamp(20px, 3.5vh, 40px); }
+  .ui-card { width: clamp(200px, 30vh, 260px); min-height: 0; gap: clamp(16px, 3.4vh, 36px); }
+  .ui-text { font-size: clamp(18px, 2.6vh, 22px); }
+  .ui-text-bg { padding: clamp(10px, 1.6vh, 14px) 22px; }
+  .token-chip { font-size: clamp(17px, 2.3vh, 20px); }
+  .semantic-card { gap: clamp(10px, 2vh, 20px); padding: clamp(32px, 4.8vh, 44px) 36px clamp(14px, 2.4vh, 24px); }
+  .dropdown-toggle { padding-block: clamp(6px, 1.1vh, 11px); }
+  .dropdown.is-open .dropdown-toggle,
+  .dropdown.has-value .dropdown-toggle { padding-block: calc(clamp(6px, 1.1vh, 11px) - 1px); }
+  .dropdown-option { padding-block: clamp(3px, 0.6vh, 6px); }
+}
+@media (max-width: 1180px) {
+  .semantic-layout { flex-direction: column; align-items: center; }
+  .ui-card { min-height: 300px; }
+  .semantic-panel { margin-top: 24px; }
+}
+
+
+/* ==========================================================
+   NEUTRAL THEME (test, Samara 2026-12-07)
+   Soft off-white / cool-gray UI so the players' game colors are the
+   only bright colors on screen. Applies to every page.
+   To go back to purple: delete this block, or use style-purple.css.
+   ========================================================== */
+:root {
+  --color-bg: #1c1d21;                     /* outer viewport: low-glare charcoal, like Figma's canvas */
+  --bg-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='87' height='92' viewBox='0 0 87 92'%3E%3Cpath fill='%23fff' fill-opacity='.08' d='M36 44h7v1h-7zM39 41h1v3h-1zM39 45h1v3h-1z'/%3E%3C/svg%3E");
+  --color-stage: #f3f4f6;                  /* main stage + sidebar areas */
+  --color-frame: #eef0f3;                  /* panel around the two columns */
+  --color-border-subtle: #e5e7eb;          /* hairline borders on white */
+  --color-ink: #1a1a1a;                    /* charcoal: strokes, badges, timer */
+
+  --color-panel-create: var(--color-frame);
+  --color-panel-join: var(--color-frame);
+  --color-text: var(--color-ink);
+  --color-heading: var(--color-ink);
+  --color-media-placeholder: var(--color-border-subtle);
+  --color-timer-base: var(--color-ink);    /* ready badge, status, focus rings */
+  --color-timer-wedge: var(--color-border-subtle);
+  --color-taken: var(--color-ink);         /* "Taken" badge + card hover outline */
+  --color-taken-tint: #f0f1f3;
+  --color-mode-badge: var(--color-ink);    /* Tailwind / Carbon pill */
+  --color-tooltip-bg: var(--color-ink);
+}
+
+/* Page text that sits on the charcoal canvas */
+.site-header,
+.skip-link { color: var(--color-stage); }
+
+/* Panels: soft frame with a hairline border; stage + sidebar off-white */
+.panel { border: 1px solid var(--color-border-subtle); }
+.settings,
+.stage-body,
+.player-list { background: var(--color-stage); }
+.lobby,
+.stage { border: 1px solid var(--color-border-subtle); }
+
+/* Cards, pills, dropdowns, inputs: pure white with subtle borders */
+.pill,
+.tab,
+.text-input,
+.dropdown-toggle { background: var(--color-surface); }
+.pill:not(.is-selected):not(.pill--action):not(.is-disabled):not(:disabled):not(.swatch),
+.tab:not([aria-current="page"]):not([aria-pressed="true"]),
+.text-input:placeholder-shown:not(:focus) { border-color: var(--color-border-subtle); }
+.player-user { border-color: var(--color-border-subtle); }
+.player-user.is-ready { border-color: var(--color-ink); }
+.ui-card,
+.semantic-card,
+.hue-preview { border: 1px solid var(--color-border-subtle); }
+.ui-card { border-width: 1px; border-color: var(--color-border-subtle); }
+.ui-card[data-target="Card_Border"] { border-width: 4px; border-color: var(--token-hex); }
+.token-input[readonly] { background: var(--color-stage); }
+.color-pill.is-taken:disabled,
+.color-pill.is-taken.is-disabled { color: rgba(26, 26, 26, 0.45); }
+
+/* Timer: charcoal wedge sweeps over a soft gray circle; a white inner
+   badge keeps the charcoal digits readable every second */
+.timer-dial {
+  position: relative;
+  background: conic-gradient(
+    var(--color-border-subtle) 0turn calc((1 - var(--elapsed)) * 1turn),
+    var(--color-ink) 0 1turn
+  );
+}
+.timer-dial::before {
+  content: "";
+  position: absolute;
+  inset: 17%;
+  border-radius: 50%;
+  background: var(--color-surface);
+}
+.timer-text,
+.timer-dial.is-past-half .timer-text {
+  position: relative;
+  color: var(--color-ink);
+}
+@media (min-width: 961px) and (min-height: 640px) {
+  .timer-text { font-size: clamp(34px, 5.4vh, 46px); }
+}
+
+/* Create / Join tabs sit on the charcoal canvas: the open one is solid
+   white, the other is an outlined ghost pill (a dark stroke wouldn't show) */
+.tabs .tab:not([aria-current="page"]):not([aria-pressed="true"]) {
+  background: transparent;
+  border-color: rgba(243, 244, 246, 0.45);
+  color: var(--color-stage);
+}
+.tabs .tab:hover:not([aria-current="page"]):not([aria-pressed="true"]) { border-color: var(--color-stage); }
+.tabs .tab[aria-current="page"],
+.tabs .tab[aria-pressed="true"] { border-color: var(--color-surface); }
+
+
+/* ---------- Ambient background shapes (built by script.js) ----------
+   Fixed full-viewport layer behind the game card. Exact Figma shapes
+   (asterisks, capsules, arcs, triangles, dots) in low-contrast
+   charcoal; each drifts on its own 18–34s loop with a staggered
+   (negative) delay so they never move in sync. */
+:root {
+  --shape-1: #25272c;
+  --shape-2: #2d2f36;
+  --shape-3: #363941;
+}
+.bg-shapes {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.site-header,
+.tabs,
+main { position: relative; z-index: 1; }
+.skip-link,
+.help-button { z-index: 2; }
+
+.bg-shape {
+  position: absolute;
+  display: block;
+  rotate: var(--rot, 0deg);
+  animation: var(--drift, shape-drift-0) var(--dur, 24s) ease-in-out var(--delay, 0s) infinite alternate;
+  will-change: transform;
+}
+.bg-shape svg { display: block; width: 100%; height: auto; }
+.bg-shape--1 { color: var(--shape-1); }
+.bg-shape--2 { color: var(--shape-2); }
+.bg-shape--3 { color: var(--shape-3); }
+.bg-shape--drift-0 { --drift: shape-drift-0; }
+.bg-shape--drift-1 { --drift: shape-drift-1; }
+.bg-shape--drift-2 { --drift: shape-drift-2; }
+
+/* Gentle float: a little translate plus a slow partial turn */
+@keyframes shape-drift-0 {
+  0%   { transform: translate(0, 0) rotate(0deg); }
+  50%  { transform: translate(28px, -22px) rotate(9deg); }
+  100% { transform: translate(-16px, 18px) rotate(-6deg); }
+}
+@keyframes shape-drift-1 {
+  0%   { transform: translate(0, 0) rotate(0deg); }
+  50%  { transform: translate(-24px, 26px) rotate(-11deg); }
+  100% { transform: translate(20px, -14px) rotate(7deg); }
+}
+@keyframes shape-drift-2 {
+  0%   { transform: translate(0, 0) rotate(0deg); }
+  50%  { transform: translate(18px, 30px) rotate(14deg); }
+  100% { transform: translate(-26px, -10px) rotate(4deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bg-shape { animation: none; }
 }

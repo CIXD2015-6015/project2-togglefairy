@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>varbatim · Round 5</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <main>
+    <section class="panel panel--create panel--round">
+      <div class="round-grid">
+
+        <!-- ========== Left sidebar: timer + players ========== -->
+        <aside class="panel-col lobby" aria-label="Timer and players">
+          <div class="lobby-header timer-wrap">
+            <!-- Uses the Round Duration saved on create-game; 30s if opened directly -->
+            <div class="timer-dial" data-timer data-seconds="30" data-use-settings role="timer" aria-label="Time left">
+              <span class="timer-text" data-timer-text>30</span>
+            </div>
+          </div>
+          <ul class="player-list">
+            <li class="player-user" data-player="1"><span class="player-icon player-icon--red"></span><span class="title-medium" data-player1-name>niche username</span><span class="ready-badge" data-ready-badge hidden aria-label="Ready">✓</span></li>
+            <li class="player-user" data-player="2"><span class="player-icon player-icon--blue"></span><span class="title-medium">super duper niche username</span><span class="ready-badge" data-ready-badge hidden aria-label="Ready">✓</span></li>
+          </ul>
+        </aside>
+
+        <!-- ========== Right main stage (Round Screen) ========== -->
+        <!-- Round 5: Player 1 places and names Chain A's color (Player 2 named it in Round 4).
+             data-chain-step="semantic" saves chainA_semantic (Player 1) + a simulated chainB_semantic (Player 2). -->
+        <div class="panel-col stage" data-confirm-scope data-semantic data-sim-delay="2000" data-next-url="results.html"
+             data-save-key="varbatim-semantic-token" data-chain-step="semantic" data-token-chain="A">
+          <div class="stage-header">
+            <p class="display-medium">Round 5/5</p>
+            <h2 class="headline-small">Now create a
+              <span class="term" tabindex="0" aria-describedby="semantic-token-tip">semantic token<span class="term-tip" id="semantic-token-tip" role="tooltip">Think of a semantic token as a job title for a color: it says what role the color plays in the UI (like “error message” or “button background”), not what shade it is.</span></span>
+              for <span class="token-name" data-primary-token>lavender-60</span>
+            </h2>
+          </div>
+
+          <div class="stage-body">
+            <div class="semantic-layout">
+
+              <!-- Sample UI card (Figma Card_Background 113:908). Click any region to paint it. -->
+              <div class="ui-card" data-ui-card data-region="Card_Background" role="group" aria-label="Sample UI: click a part to color it">
+                <span class="ui-icon-fill" data-region="Icon_Fill">
+                  <!-- Only the checkmark stroke is clickable (wide invisible hit line);
+                       clicking the rest of the circle picks Icon_Fill -->
+                  <svg class="ui-icon" data-region="Icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path class="ui-icon-hit" d="M5 12.5l4.5 4.5L19 7.5"/>
+                    <path class="ui-icon-mark" d="M5 12.5l4.5 4.5L19 7.5"/>
+                  </svg>
+                </span>
+                <span class="ui-text-bg" data-region="Text_bg">
+                  <span class="ui-text" data-region="Text">Completed!</span>
+                </span>
+              </div>
+
+              <!-- Dropdown card (Figma Frame 50 113:916) + token chip (Frame 45 113:917) -->
+              <div class="semantic-panel">
+                <p class="token-chip">
+                  <span class="token-chip-swatch" data-token-swatch></span>
+                  <span data-primary-token>lavender-60</span>
+                </p>
+
+                <div class="semantic-card">
+                  <div class="semantic-field">
+                    <p class="semantic-label" id="first-label">Pick where <span data-primary-token>lavender-60</span> goes</p>
+                    <!-- Carbon: Category · Tailwind: Property (options filled by script.js) -->
+                    <div class="dropdown" data-dropdown="first">
+                      <button class="dropdown-toggle" type="button" aria-haspopup="listbox" aria-expanded="false"
+                              aria-labelledby="first-label first-value" data-dropdown-toggle>
+                        <span id="first-value" data-dropdown-value>Category</span>
+                        <svg class="dropdown-caret" viewBox="0 0 28 18" aria-hidden="true"><path d="M2.5 0.25h23L14 13.5z"/></svg>
+                      </button>
+                      <ul class="dropdown-menu" role="listbox" data-dropdown-menu hidden></ul>
+                    </div>
+                  </div>
+
+                  <div class="semantic-field">
+                    <p class="semantic-label" id="second-label">Pick <span data-primary-token>lavender-60</span>’s role</p>
+                    <!-- Carbon: Role · Tailwind: Intent. Disabled until the first pick. -->
+                    <div class="dropdown" data-dropdown="second">
+                      <button class="dropdown-toggle" type="button" aria-haspopup="listbox" aria-expanded="false"
+                              aria-labelledby="second-label second-value" data-dropdown-toggle disabled>
+                        <span id="second-value" data-dropdown-value>Role</span>
+                        <svg class="dropdown-caret" viewBox="0 0 28 18" aria-hidden="true"><path d="M2.5 0.25h23L14 13.5z"/></svg>
+                      </button>
+                      <ul class="dropdown-menu" role="listbox" data-dropdown-menu hidden></ul>
+                    </div>
+                  </div>
+
+                  <!-- Live semantic token: [category]-[role] / [property]-[intent], e.g. bg-primary -->
+                  <div class="semantic-preview">
+                    <p class="semantic-preview-pill" data-semantic-preview aria-live="polite">[category]-[role]</p>
+                    <p class="semantic-hint" data-semantic-hint></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Token system chosen on create-game (Tailwind / Carbon).
+                 In-game guides On: hover / focus shows the naming pattern; Off: no tooltip -->
+            <span class="mode-badge" data-mode-badge data-mode-tip-kind="semantic"><span data-mode-name>Carbon</span><span class="term-tip term-tip--above" id="mode-tip" role="tooltip" data-mode-tip></span></span>
+          </div>
+
+          <div class="settings-footer stage-footer">
+            <button class="pill pill--action" type="button" disabled data-confirm data-confirm-mode="choice"
+                    data-label-confirm="Confirm Choices" data-label-done="Choices Confirmed"
+                    data-label-change="Confirm Change">Confirm Choices</button>
+            <p class="status-label" data-round-status role="status" hidden></p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- Manual jump for presentations -->
+  <a class="skip-link" href="results.html">Skip →</a>
+
+  <script src="script.js"></script>
+</body>
+</html>

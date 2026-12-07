@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>varbatim · Round 4</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <main>
+    <section class="panel panel--create panel--round">
+      <div class="round-grid">
+
+        <!-- ========== Left sidebar: timer + players ========== -->
+        <aside class="panel-col lobby" aria-label="Timer and players">
+          <div class="lobby-header timer-wrap">
+            <!-- data-seconds sets the countdown length -->
+            <!-- Uses the Round Duration saved on create-game; 30s if opened directly -->
+            <div class="timer-dial" data-timer data-seconds="30" data-use-settings role="timer" aria-label="Time left">
+              <span class="timer-text" data-timer-text>30</span>
+            </div>
+          </div>
+          <ul class="player-list">
+            <li class="player-user" data-player="1"><span class="player-icon player-icon--red"></span><span class="title-medium" data-player1-name>niche username</span><span class="ready-badge" data-ready-badge hidden aria-label="Ready">✓</span></li>
+            <li class="player-user" data-player="2"><span class="player-icon player-icon--blue"></span><span class="title-medium">super duper niche username</span><span class="ready-badge" data-ready-badge hidden aria-label="Ready">✓</span></li>
+          </ul>
+        </aside>
+
+        <!-- ========== Right main stage (Round Screen) ========== -->
+        <!-- Round 4: Player 1 names Chain B's color (Player 2 picked that hue in Round 3).
+             data-chain-step="token" saves chainB_token (Player 1) + a simulated chainA_token (Player 2). -->
+        <div class="panel-col stage" data-confirm-scope data-sim-delay="2000" data-next-url="round-5.html"
+             data-save-key="varbatim-primary-token" data-chain-step="token">
+          <div class="stage-header">
+            <p class="display-medium">Round 4/5</p>
+            <h2 class="headline-small">Give this color a
+              <span class="term" tabindex="0" aria-describedby="primary-token-tip">primary token<span class="term-tip" id="primary-token-tip" role="tooltip">Think of a primary token as a simple name tag that labels a specific color so you can point to it whenever you need it.</span></span>
+            </h2>
+          </div>
+
+          <div class="stage-body">
+            <div class="token-layout">
+              <!-- Chain B phrase: Player 2's adjective + Player 1's base color ("cozy mint" if opened directly) -->
+              <p class="chain-pill" data-fill="phrase" data-chain="B">cozy mint</p>
+
+              <!-- Polaroid: Chain B's Round 3 hue (chainB_hue; data-base-hex if opened directly) -->
+              <figure class="hue-preview hue-preview--compact" data-chain-hue="B" data-base-hex="#2FA37A" aria-label="Color to name">
+                <div class="hue-preview-color" data-preview-color></div>
+                <figcaption class="hue-preview-hex" data-preview-hex>#------</figcaption>
+              </figure>
+
+              <!-- [color name]-[scale value], checked against the saved token system -->
+              <div class="token-field">
+                <label class="visually-hidden" for="primary-token">Primary token</label>
+                <input class="text-input token-input" id="primary-token" type="text" data-token-input
+                       placeholder="[color name]-[scale value]" autocomplete="off" spellcheck="false"
+                       autocapitalize="off" aria-describedby="token-hint">
+                <p class="token-hint" id="token-hint" data-token-hint aria-live="polite"></p>
+              </div>
+            </div>
+
+            <!-- Token system chosen on create-game (Tailwind / Carbon) -->
+            <!-- In-game guides On: hover / focus shows the accepted scale; Off: no tooltip -->
+            <span class="mode-badge" data-mode-badge><span data-mode-name>Carbon</span><span class="term-tip term-tip--above" id="mode-tip" role="tooltip" data-mode-tip></span></span>
+          </div>
+
+          <div class="settings-footer stage-footer">
+            <button class="pill pill--action" type="button" disabled data-confirm data-confirm-mode="choice"
+                    data-label-confirm="Confirm Choice" data-label-done="Choice Confirmed"
+                    data-label-change="Confirm Change">Confirm Choice</button>
+            <p class="status-label" data-round-status role="status" hidden></p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- Manual jump for presentations -->
+  <a class="skip-link" href="round-5.html">Skip →</a>
+
+  <script src="script.js"></script>
+</body>
+</html>
