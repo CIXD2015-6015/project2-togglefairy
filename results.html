@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>varbatim · Results</title>
+  <style>html,body{background:#1c1d21}</style>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <main>
+    <section class="panel panel--create panel--round">
+      <div class="round-grid">
+
+        <!-- ========== Left sidebar: players only (no timer on the reveal) ========== -->
+        <aside class="panel-col lobby lobby--results" aria-label="Players">
+          <ul class="player-list">
+            <li class="player-user" data-player="1"><span class="player-icon player-icon--red"></span><span class="title-medium" data-player1-name>niche username</span></li>
+            <li class="player-user" data-player="2"><span class="player-icon player-icon--blue"></span><span class="title-medium">super duper niche username</span></li>
+          </ul>
+        </aside>
+
+        <!-- ========== Right main stage: 3-stage reveal ==========
+             Figma Results_AdjectiveColor (132:214) -> Results_HexTokens (132:665) -> Results_UI (133:753).
+             script.js fills both chains from localStorage (Chain A = left, started by Player 1;
+             Chain B = right, started by Player 2) and runs the timeline. -->
+        <div class="panel-col stage" data-reveal>
+          <div class="stage-header">
+            <p class="display-medium">Results</p>
+            <h2 class="headline-small" data-reveal-sub aria-live="polite">Adjectives → Color</h2>
+          </div>
+
+          <div class="stage-body reveal">
+            <!-- Stage 1: [adjective color] pill above a Polaroid of the Round 3 hue -->
+            <div class="reveal-stage" data-reveal-stage="1">
+              <div class="reveal-col" data-chain-col="A">
+                <p class="chain-label">Chain A · started by <span data-player1-name>niche username</span></p>
+                <p class="chain-pill" data-r="phrase">bold lavender</p>
+                <figure class="hue-preview hue-preview--compact reveal-polaroid">
+                  <div class="hue-preview-color" data-r="swatch"></div>
+                  <figcaption class="hue-preview-hex is-filled" data-r="hex">#6B4FC8</figcaption>
+                </figure>
+              </div>
+              <div class="reveal-col" data-chain-col="B">
+                <p class="chain-label">Chain B · started by super duper niche username</p>
+                <p class="chain-pill" data-r="phrase">cozy mint</p>
+                <figure class="hue-preview hue-preview--compact reveal-polaroid">
+                  <div class="hue-preview-color" data-r="swatch"></div>
+                  <figcaption class="hue-preview-hex is-filled" data-r="hex">#2FA37A</figcaption>
+                </figure>
+              </div>
+            </div>
+
+            <!-- Stage 2: #HEX -> primary token -> semantic token, lighting up step by step -->
+            <div class="reveal-stage" data-reveal-stage="2">
+              <div class="reveal-col" data-chain-col="A">
+                <p class="chain-label">Chain A</p>
+                <ol class="token-chain">
+                  <li class="chain-step chain-step--hex" data-step="1"><span class="chain-swatch" data-r="swatch"></span><span data-r="hex">#6B4FC8</span></li>
+                  <li class="chain-line" data-step="2" aria-hidden="true"></li>
+                  <li class="chain-step chain-step--token" data-step="3"><span class="chain-swatch" data-r="swatch"></span><span data-r="token">lavender-60</span></li>
+                  <li class="chain-line" data-step="4" aria-hidden="true"></li>
+                  <li class="chain-step chain-step--semantic" data-step="5"><span data-r="semantic">background-primary</span></li>
+                </ol>
+              </div>
+              <div class="reveal-col" data-chain-col="B">
+                <p class="chain-label">Chain B</p>
+                <ol class="token-chain">
+                  <li class="chain-step chain-step--hex" data-step="1"><span class="chain-swatch" data-r="swatch"></span><span data-r="hex">#2FA37A</span></li>
+                  <li class="chain-line" data-step="2" aria-hidden="true"></li>
+                  <li class="chain-step chain-step--token" data-step="3"><span class="chain-swatch" data-r="swatch"></span><span data-r="token">mint-60</span></li>
+                  <li class="chain-line" data-step="4" aria-hidden="true"></li>
+                  <li class="chain-step chain-step--semantic" data-step="5"><span data-r="semantic">text-success</span></li>
+                </ol>
+              </div>
+            </div>
+
+            <!-- Stage 3: semantic token pill above the Round 5 "Completed!" card,
+                 with the color on the element each chain picked -->
+            <div class="reveal-stage" data-reveal-stage="3">
+              <div class="reveal-col" data-chain-col="A">
+                <p class="chain-label">Chain A</p>
+                <p class="chain-step chain-step--semantic is-lit" data-r="semantic">background-primary</p>
+                <div class="ui-card ui-card--static" data-r="card" data-target="Card_Background" aria-label="Completed card preview">
+                  <span class="ui-icon-fill"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path class="ui-icon-mark" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+                  <span class="ui-text-bg"><span class="ui-text">Completed!</span></span>
+                </div>
+              </div>
+              <div class="reveal-col" data-chain-col="B">
+                <p class="chain-label">Chain B</p>
+                <p class="chain-step chain-step--semantic is-lit" data-r="semantic">text-success</p>
+                <div class="ui-card ui-card--static" data-r="card" data-target="Text" aria-label="Completed card preview">
+                  <span class="ui-icon-fill"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path class="ui-icon-mark" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+                  <span class="ui-text-bg"><span class="ui-text">Completed!</span></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Play Again / Leave Game / Replay fade in (0.3s) after the last stage has
+               floated for 3s. Replay restarts the reveal from Stage 1. -->
+          <div class="settings-footer stage-footer reveal-actions">
+            <a class="pill pill--action reveal-end" href="index.html?tab=create" data-reveal-end>Play Again</a>
+            <a class="pill reveal-end" href="index.html" data-reveal-end>Leave Game</a>
+            <button class="pill pill--action reveal-end" type="button" data-reveal-end data-reveal-replay>↻ Replay</button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

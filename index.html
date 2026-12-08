@@ -4,24 +4,28 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>varbatim</title>
+  <style>html,body{background:#1c1d21}</style>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+
+  <button class="icon-button help-button" type="button" data-open-help aria-label="How to play">?</button>
 
   <header class="site-header">
     <h1 class="display-large">varbatim</h1>
     <p class="headline-small">Building tokens one step at a time</p>
   </header>
 
+  <!-- Create Game / Join Game switch views in place (no page load).
+       URLs: ?tab=create, ?tab=join, ?mode=join&code=... (guest lobby) -->
   <nav class="tabs" aria-label="Game entry">
-    <a class="tab" href="create-game.html">Create Game</a>
-    <button class="tab" type="button" data-tab="join-view" data-tab-back="how-to-card"
-            aria-controls="join-view" aria-pressed="false">Join Game</button>
+    <a class="tab" href="index.html?tab=create" data-view-tab="create">Create Game</a>
+    <a class="tab" href="index.html?tab=join" data-view-tab="join">Join Game</a>
   </nav>
 
   <main>
     <!-- ========== How to Play card (Join_Screen frame) ========== -->
-    <section id="how-to-card" class="card-how-to" data-panel>
+    <section id="how-to-card" class="card-how-to" data-view="howto">
       <h2 class="headline-medium">How to Play</h2>
       <div class="modal-media" aria-hidden="true"></div>
       <ol class="headline-small">
@@ -29,25 +33,105 @@
       </ol>
     </section>
 
+    <!-- ========== Create Game view ========== -->
+    <section id="create-view" class="panel panel--create" data-view="create" hidden>
+      <div class="panel-grid">
+
+        <!-- Left column: nickname + settings -->
+        <div class="panel-col">
+          <label class="field-label body-large" for="host-nickname">Player nickname</label>
+          <form class="input-row" data-nickname-form>
+            <input class="text-input" id="host-nickname" type="text" placeholder="Type your cool nickname"
+                   autocomplete="off" maxlength="24" data-nickname-input>
+            <button class="save-button label-medium" type="submit" disabled data-nickname-save>Save nickname</button>
+          </form>
+
+          <p class="section-label body-large">Game Settings</p>
+          <div class="settings" data-confirm-scope>
+            <fieldset class="settings-group">
+              <legend class="body-large">Round Duration</legend>
+              <div class="chip-row" data-single-select data-setting="duration">
+                <button class="pill" type="button" data-value="20">20 seconds</button>
+                <button class="pill is-selected" type="button" data-value="30">30 seconds</button>
+                <button class="pill" type="button" data-value="50">50 seconds</button>
+              </div>
+            </fieldset>
+
+            <fieldset class="settings-group">
+              <legend class="body-large">Token System</legend>
+              <div class="chip-row" data-single-select data-setting="tokenSystem">
+                <button class="pill is-selected" type="button" data-value="IBM Carbon">Carbon</button>
+                <button class="pill" type="button" data-value="Tailwind">Tailwind</button>
+              </div>
+            </fieldset>
+
+            <fieldset class="settings-group">
+              <legend class="body-large">In-game guides</legend>
+              <div class="chip-row" data-single-select data-setting="guides">
+                <button class="pill is-selected" type="button" data-value="On">Enabled</button>
+                <button class="pill" type="button" data-value="Off">Disabled</button>
+              </div>
+            </fieldset>
+
+            <div class="settings-footer">
+              <!-- Muted until a setting differs from the saved ones (data-confirm-mode="dirty") -->
+              <button class="pill pill--action" type="button" disabled data-confirm data-confirm-mode="dirty"
+                      data-label-confirm="Confirm Changes">Confirm Changes</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right column: lobby -->
+        <div class="panel-col lobby">
+          <div class="lobby-header">
+            <p class="title-medium" data-player-count data-capacity="4">(1/4)</p>
+            <p class="title-large">BlueGreenToken</p>
+            <button class="copy-button label-medium" type="button" data-copy-url>Copy Lobby URL</button>
+          </div>
+          <ul class="player-list">
+            <li class="player-user"><span class="player-icon player-icon--red"></span><span class="title-medium" data-player1-name>niche username</span></li>
+            <!-- Player 2 joins 900ms after the first real click on a setting or Save nickname -->
+            <li class="player-user" data-joins-next data-join-delay="900" hidden><span class="player-icon player-icon--blue"></span><span class="title-medium">super duper niche username</span></li>
+          </ul>
+          <div class="lobby-footer">
+            <a class="pill pill--action is-disabled" href="round-1.html" aria-disabled="true" tabindex="-1" data-start-game>Start Game</a>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
     <!-- ========== Join Game view ========== -->
-    <section id="join-view" class="panel panel--join" data-panel hidden>
-      <form class="join-form" action="round-1.html" method="get">
+    <section id="join-view" class="panel panel--join" data-view="join" hidden>
+      <!-- Demo join: Join Lobby saves the nickname and opens the lobby as a guest -->
+      <form class="join-form" action="index.html" method="get" data-join-form>
         <div class="field">
-          <label class="field-label body-large" for="join-nickname">Nickname</label>
-          <input class="text-input" id="join-nickname" name="nickname" type="text"
-                 placeholder="Type your cool nickname" autocomplete="off" required>
+          <label class="field-label body-large" for="join-nickname">Player nickname</label>
+          <input class="text-input" id="join-nickname" type="text" maxlength="24"
+                 placeholder="Type your cool nickname" autocomplete="off" required data-join-nickname>
         </div>
         <div class="field">
-          <label class="field-label body-large" for="room-code">Room Code</label>
-          <input class="text-input" id="room-code" name="room" type="text"
-                 placeholder="Paste the link or lobby code (e.g. BLUE22)" autocomplete="off" required>
+          <label class="field-label body-large" for="room-code">Room code</label>
+          <input class="text-input" id="room-code" type="text" value="BlueGreenToken"
+                 placeholder="Paste the lobby code" autocomplete="off" required data-join-code>
+          <button class="sample-code body-medium" type="button" data-sample-code="BlueGreenToken">Use sample code: BlueGreenToken</button>
         </div>
         <div class="join-actions">
-          <button class="pill pill--action" type="submit">Join Lobby</button>
+          <button class="pill pill--action" type="submit" disabled data-join-submit>Join Lobby</button>
         </div>
       </form>
     </section>
   </main>
+
+  <!-- ========== How to Play dialog ========== -->
+  <dialog class="modal" id="how-to-play" aria-labelledby="how-to-play-title">
+    <button class="icon-button modal-close" type="button" data-close-help aria-label="Close">X</button>
+    <h2 class="headline-medium" id="how-to-play-title">How to Play</h2>
+    <div class="modal-media" aria-hidden="true"></div>
+    <ol class="headline-small">
+      <li>This is the first set of directions</li>
+    </ol>
+  </dialog>
 
   <script src="script.js"></script>
 </body>

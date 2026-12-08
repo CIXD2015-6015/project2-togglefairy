@@ -1,20 +1,23 @@
+@import url("https://fonts.googleapis.com/css2?family=Spline+Sans:wght@400;500;600&display=swap");
+/* Dark backdrop from the first paint: no white flash between pages */
+html, body { background-color: #1C1D21; }
+
 /* ==========================================================
    varbatim — shared stylesheet for every page
    Values are taken from the Figma file "Project 2 x Sprint"
    ========================================================== */
 
-@import url("https://fonts.googleapis.com/css2?family=Spline+Sans:wght@400;500;600&display=swap");
 
 :root {
   /* Colors */
-  --color-bg: #46008b;                     /* deep purple page background (Figma 82:440) */
+  --color-bg: #1c1d21;                     /* charcoal from the first paint (was purple #46008b) */
   --color-panel-create: #d5b0f9;           /* light lavender CreateGame_Modal */
   --color-panel-join: #d5b0f9;             /* join panel matches the new lavender */
 
   /* Background pattern tile (87 x 92px, from the Figma frame):
      a white "+" sparkle at 30% opacity, joined by faint dotted
      grid lines. Inline SVG, so it stays crisp at any zoom/DPI.  */
-  --bg-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='87' height='92' viewBox='0 0 87 92'%3E%3Cg fill='none' stroke='%23fff' stroke-width='1'%3E%3Cpath d='M39.5 0V38M39.5 51V92' stroke-opacity='.08' stroke-dasharray='1 8.6' stroke-dashoffset='-5'/%3E%3Cpath d='M0 44.5H33M46 44.5H87' stroke-opacity='.035' stroke-dasharray='1 8.6' stroke-dashoffset='-1'/%3E%3C/g%3E%3Cpath fill='%23fff' fill-opacity='.3' d='M36 44h7v1h-7zM39 41h1v3h-1zM39 45h1v3h-1z'/%3E%3C/svg%3E");
+  --bg-pattern: none;                      /* the neutral theme below sets the faint + pattern */
   --color-surface: #ffffff;
   --color-surface-60: rgba(255, 255, 255, 0.6);
   --color-surface-70: rgba(255, 255, 255, 0.7);
@@ -1451,3 +1454,707 @@ main { position: relative; z-index: 1; }
 @media (prefers-reduced-motion: reduce) {
   .bg-shape { animation: none; }
 }
+
+/* ==========================================================
+   Results: 3-stage final reveal (Figma Results_AdjectiveColor
+   132:214 -> Results_HexTokens 132:665 -> Results_UI 133:753)
+   ========================================================== */
+/* No timer: the two player cards sit centered in the sidebar */
+.lobby--results .player-list { justify-content: center; }
+
+.reveal { position: relative; overflow: hidden; }
+
+/* Each stage fills the stage body; inactive ones wait below, finished
+   ones glide up and fade out */
+.reveal-stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(48px, 9vw, 140px);
+  padding: 16px 24px;
+  opacity: 0;
+  transform: translateY(48px);
+  pointer-events: none;
+  transition: opacity 0.25s var(--ease-snappy), transform 0.25s var(--ease-snappy);
+}
+.reveal-stage.is-active { opacity: 1; transform: none; pointer-events: auto; }
+.reveal-stage.is-past   { opacity: 0; transform: translateY(-64px); }
+.reveal-stage.no-transition { transition: none; }
+
+.reveal-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+/* Gentle float while a stage is on screen (column B a beat behind) */
+.reveal-stage.is-active .reveal-col { animation: reveal-float 2s ease-in-out infinite alternate; }
+.reveal-stage.is-active .reveal-col + .reveal-col { animation-delay: -1s; }
+@keyframes reveal-float {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-8px); }
+}
+
+.chain-label {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.reveal .chain-pill { border-width: 2px; }
+.reveal-polaroid { border: 1px solid var(--color-border-subtle); }
+
+/* ---- Stage 2: token chain ---- */
+.token-chain {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.chain-step {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px;
+  border-radius: var(--radius-sm);
+  color: var(--color-heading);
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 500;
+  white-space: nowrap;
+  opacity: 0.35;                                  /* "disabled" until its turn */
+  filter: grayscale(1);
+  transition: opacity 0.2s var(--ease-snappy), filter 0.2s var(--ease-snappy);
+}
+.chain-step.is-lit { opacity: 1; filter: none; animation: step-pop 0.2s var(--ease-snappy); }
+@keyframes step-pop {
+  50% { transform: scale(1.08); }
+}
+/* #Hexcode box (Figma 132:715) */
+.chain-step--hex {
+  border: 1px solid var(--color-hex-badge-border);
+  background: var(--color-hex-badge-bg);
+  color: var(--color-hex-badge-text);
+  font-variant-numeric: tabular-nums;
+}
+/* color-value box (Figma 132:738) */
+.chain-step--token {
+  border: 1px solid #929292;
+  background: var(--color-surface);
+}
+/* property-intent pill (Figma result_tokensystem 132:661) */
+.chain-step--semantic {
+  padding: 10px 20px;
+  border: 2px solid var(--color-ink, #000);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+}
+.chain-swatch {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: var(--radius-sm);
+  background: var(--color-chip-swatch);
+}
+/* Vertical connector that fills top -> bottom in 0.4s */
+.chain-line {
+  position: relative;
+  width: 3px;
+  height: 40px;
+  margin: 8px 0;
+  border-radius: 2px;
+  background: var(--color-border-subtle);
+  overflow: hidden;
+}
+.chain-line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--color-ink, #000);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 0.4s linear;
+}
+.chain-line.is-filled::after { transform: scaleY(1); }
+
+/* ---- Stage 3: finished UI cards (display only) ---- */
+.ui-card--static {
+  width: 220px;
+  min-height: 0;
+  aspect-ratio: 298 / 389;
+  cursor: default;
+}
+
+/* ---- Footer actions ---- */
+.reveal-actions { position: relative; z-index: 1; }
+.reveal-end {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0.3s,
+              border-color 0.15s var(--ease-snappy), background-color 0.15s var(--ease-snappy);
+}
+.reveal-end.is-shown { opacity: 1; visibility: visible; }
+.pill--ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--color-text-muted);
+}
+.pill.pill--ghost:hover { border-color: var(--color-border-subtle, rgba(0, 0, 0, 0.2)); color: var(--color-text); }
+
+@media (min-width: 961px) and (min-height: 640px) {
+  .reveal-col { gap: clamp(8px, 1.6vh, 16px); }
+  .chain-step { padding-block: clamp(6px, 1.2vh, 12px); font-size: clamp(18px, 2.6vh, 22px); }
+  .chain-line { height: clamp(22px, 4.6vh, 40px); margin-block: clamp(4px, 0.8vh, 8px); }
+  .ui-card--static { width: clamp(170px, 26vh, 220px); }
+  .reveal-polaroid.hue-preview--compact { width: clamp(200px, 30vh, 280px); }
+  .reveal-polaroid.hue-preview--compact .hue-preview-color { height: clamp(100px, 20vh, 180px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal-stage.is-active .reveal-col,
+  .chain-step.is-lit { animation: none; }
+}
+.reveal-actions .pill { color: var(--color-text); }
+/* Play Again, Leave Game and Replay: one crisp active style
+   (white fill, solid 1.5px charcoal stroke, dark text) */
+.reveal-actions .pill {
+  padding: 8px 24px;
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-ink, #1a1a1a) !important;   /* beats the neutral theme's subtle pill border */
+  color: var(--color-ink, #1a1a1a);
+}
+/* Footer buttons invert on hover / keyboard focus: charcoal fill, white text */
+.reveal-actions .pill {
+  transition: opacity 0.3s ease, visibility 0.3s,
+              background-color 0.15s cubic-bezier(0.2, 0, 0, 1),
+              color 0.15s cubic-bezier(0.2, 0, 0, 1),
+              border-color 0.15s cubic-bezier(0.2, 0, 0, 1);
+}
+.reveal-actions .pill:hover,
+.reveal-actions .pill:focus-visible {
+  background: var(--color-ink, #1a1a1a);
+  color: var(--color-surface);
+}
+
+/* ---------- Unified action buttons (create-game + round-1..5) ----------
+   Disabled        muted light-gray stroke + text, not-allowed cursor
+   Primary / next  Confirm Changes (a setting changed), Start Game (ready),
+                   Save nickname (a new name typed), Confirm Choice(s) /
+                   Confirm Change (a pick is made):
+                   solid #1A1A1A, white text; #333 on hover
+   Secondary/edit  (unused now that settings use dirty-state logic):
+                   white, 1.5px #1A1A1A stroke; inverts on hover
+   "Choice Confirmed" (round pages, after confirming) keeps its filled look. */
+:root {
+  --color-disabled-stroke: #d1d5db;
+  --color-disabled-text: #9ca3af;
+  --color-ink-hover: #333333;
+}
+[data-confirm],
+[data-start-game],
+.save-button {
+  border-width: 1.5px !important;
+  transition: background-color 0.15s cubic-bezier(0.2, 0, 0, 1),
+              color 0.15s cubic-bezier(0.2, 0, 0, 1),
+              border-color 0.15s cubic-bezier(0.2, 0, 0, 1);
+}
+[data-confirm],
+[data-start-game] { padding: 8px 24px; }
+
+/* Disabled */
+[data-confirm]:disabled:not(.is-done),
+[data-start-game].is-disabled,
+.save-button:disabled {
+  opacity: 1;
+  border-style: solid !important;
+  border-color: var(--color-disabled-stroke) !important;
+  background: var(--color-surface);
+  color: var(--color-disabled-text);
+  cursor: not-allowed;
+}
+
+/* Primary: the next thing to press */
+[data-confirm]:not(:disabled),
+[data-start-game]:not(.is-disabled),
+.save-button:not(:disabled) {
+  border-style: solid !important;
+  border-color: var(--color-ink) !important;
+  background: var(--color-ink);
+  color: var(--color-surface);
+}
+[data-confirm]:not(:disabled):is(:hover, :focus-visible),
+[data-start-game]:not(.is-disabled):is(:hover, :focus-visible),
+.save-button:not(:disabled):is(:hover, :focus-visible) {
+  border-color: var(--color-ink-hover) !important;
+  background: var(--color-ink-hover);
+  color: var(--color-surface);
+}
+
+/* Secondary / edit: outlined, inverts on hover */
+.settings.is-locked [data-confirm]:not(:disabled) {
+  border-style: solid !important;
+  border-color: var(--color-ink) !important;
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+.settings.is-locked [data-confirm]:not(:disabled):is(:hover, :focus-visible) {
+  border-color: var(--color-ink) !important;
+  background: var(--color-ink);
+  color: var(--color-surface);
+}
+
+/* Join Lobby (index) keeps the outlined style with the inverted hover */
+.join-form .pill--action {
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-ink);
+  color: var(--color-ink);
+  transition: background-color 0.15s cubic-bezier(0.2, 0, 0, 1),
+              color 0.15s cubic-bezier(0.2, 0, 0, 1);
+}
+.join-form .pill--action:is(:hover, :focus-visible) {
+  border-color: var(--color-ink) !important;
+  background: var(--color-ink);
+  color: var(--color-surface);
+}
+
+/* Button type: every action button shares one font (Spline Sans 14/20, 600) */
+.save-button,
+[data-confirm],
+[data-start-game],
+.reveal-actions .pill,
+.join-form .pill--action {
+  font: 600 14px/20px var(--font-family);
+  letter-spacing: 0.1px;
+}
+/* Save nickname: muted while there's nothing new to save, solid
+   charcoal once a different name is typed (see unified block above) */
+
+/* ---------- create-game fixes (Samara 2026-12-08) ---------- */
+/* Save nickname: room around the 600-weight label */
+.save-button {
+  width: auto;
+  padding: 0 20px;
+  white-space: nowrap;
+}
+
+/* Game Settings pills: solid white with dark text like the Round 1–2
+   options; 0.15s stroke on hover; 2px black stroke when selected.
+   Once settings are confirmed they stay crisp, just not clickable. */
+.settings .chip-row .pill {
+  padding: 8px 24px;
+  border: 1px solid var(--color-border-subtle);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  opacity: 1;
+}
+.settings .chip-row .pill:hover:not(.is-selected):not(.is-disabled) { border-color: rgba(0, 0, 0, 0.35); }
+.settings .chip-row .pill.is-selected {
+  padding: 7px 23px;                   /* same size with the thicker stroke */
+  border: 2px solid var(--color-ink);
+}
+.settings.is-locked fieldset { opacity: 1; }
+.settings.is-locked .chip-row .pill { cursor: not-allowed; }
+
+/* ---------- Player 2 joins the lobby: snappy pop ---------- */
+@keyframes playerPop {
+  0%   { transform: scale(0.92); opacity: 0; }
+  60%  { transform: scale(1.05); opacity: 1; }
+  100% { transform: scale(1);    opacity: 1; }
+}
+.player-user.is-joining {
+  animation: playerPop 0.28s cubic-bezier(0.2, 0, 0, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .player-user.is-joining { animation: none; }
+}
+
+/* ---------- Copy Lobby URL: "URL copied!" feedback ---------- */
+.copy-button.is-copied,
+.copy-button.is-copied:hover {
+  background: #1a1a1a;
+  border-color: #1a1a1a;
+  color: #ffffff;
+}
+.copy-button,
+.copy-button.is-copied { font-weight: 600; }
+
+/* ---------- Join Game demo flow (index + create-game guest mode) ---------- */
+/* Join Lobby: muted until both fields have text, then solid charcoal */
+.join-form [data-join-submit]:disabled {
+  border: 1.5px solid var(--color-disabled-stroke) !important;
+  background: var(--color-surface);
+  color: var(--color-disabled-text);
+  opacity: 1;
+  cursor: not-allowed;
+}
+.join-form [data-join-submit]:not(:disabled) {
+  border: 1.5px solid var(--color-ink) !important;
+  background: var(--color-ink);
+  color: var(--color-surface);
+}
+.join-form [data-join-submit]:not(:disabled):is(:hover, :focus-visible) {
+  border-color: var(--color-ink-hover) !important;
+  background: var(--color-ink-hover);
+}
+/* "Use sample code" helper under the room code */
+.sample-code {
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-ink);
+  font-family: var(--font-family);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.sample-code:hover { color: var(--color-ink-hover); }
+
+/* Guest lobby: host's settings are read-only, no Confirm, waiting status */
+.is-guest .settings-footer [data-confirm] { visibility: hidden; }
+.is-guest .settings .chip-row .pill:disabled {
+  opacity: 1;
+  color: var(--color-ink);
+  cursor: not-allowed;
+}
+.is-guest .settings .chip-row .pill:disabled:not(.is-selected) { opacity: 0.5; }
+.waiting-pill {
+  margin: 0;
+  padding: 8px 24px;
+  border: 1.5px solid var(--color-border-subtle);
+  background: var(--color-stage);
+  color: var(--color-ink);
+  font: 600 14px/20px var(--font-family);
+  cursor: default;
+}
+/* Copy Lobby URL was falling back to the browser's default font */
+.copy-button { font-family: var(--font-family); }
+
+/* ---------- One fixed game card on index + create-game ----------
+   How to Play, Join Game, Create Game and guest lobby all share the
+   same 960 x 560 box, centered the same way under the header, so the
+   card never resizes or jumps between views/pages.                 */
+.card-how-to,
+.panel--join,
+.panel--create:not(.panel--round) {
+  box-sizing: border-box;
+  width: 960px;
+  max-width: 94vw;
+  height: 560px;
+  margin: 40px auto 48px;
+}
+.panel--create:not(.panel--round) { display: flex; flex-direction: column; }
+.panel--create:not(.panel--round) .panel-grid {
+  flex: 1;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr) 342px;
+  column-gap: 40px;
+}
+.panel--join { display: flex; flex-direction: column; justify-content: center; }
+.panel--join .join-form { width: 100%; }
+.card-how-to { display: flex; flex-direction: column; }
+.card-how-to .modal-media { flex: 1 1 auto; height: auto; min-height: 0; }
+@media (min-width: 961px) and (min-height: 640px) {
+  .card-how-to,
+  .panel--join,
+  .panel--create:not(.panel--round) {
+    margin: 0 auto;
+    max-height: none;
+  }
+}
+
+/* Host/guest toggle hides Start Game or the waiting pill */
+.lobby-footer [hidden] { display: none !important; }
+
+/* ---------- index + create-game: top-anchored card (Samara 2026-12-08) ----------
+   Cards start at the same spot under the header instead of being
+   centered, so nothing moves when the card height changes. 48px gap
+   on normal screens, tighter only on very short windows.            */
+main:has(> .card-how-to, > .panel--join, > .panel--create:not(.panel--round)) {
+  justify-content: flex-start;
+  align-items: flex-start;
+  flex-direction: column;
+  padding-top: clamp(12px, 100vh - 736px, 48px);
+  padding-bottom: 0;
+}
+/* Join Game card hugs its form */
+.panel--join {
+  height: auto;
+  padding: 40px 48px;
+  justify-content: flex-start;
+}
+@media (min-width: 961px) and (min-height: 640px) {
+  .panel--join { padding: 40px 48px; }
+}
+
+/* ---------- Gameplay + results shell: full width (Samara 2026-12-08) ---------- */
+.panel--round {
+  box-sizing: border-box;
+  width: 1140px;
+  max-width: 95vw;
+}
+/* results: Chain A / Chain B labels share a 2-line box so the pills
+   below line up even when one username wraps */
+.reveal-col .chain-label {
+  min-height: 2.6em;
+  max-width: 240px;
+  text-align: center;
+}
+
+/* ---------- Window breathing room (Samara 2026-12-08) ----------
+   32px above, 56px below every page. The header keeps its old spot:
+   its own top padding shrinks by the 32px the body now adds.       */
+@media (min-width: 961px) and (min-height: 640px) {
+  body {
+    box-sizing: border-box;
+    padding-top: 32px;
+    padding-bottom: 56px;
+  }
+  .site-header { padding-top: max(0px, clamp(16px, 4.2vh, 47px) - 32px); }
+  .site-header--compact { padding-top: max(0px, clamp(10px, 2.4vh, 24px) - 32px); }
+  main:has(> .card-how-to, > .panel--join, > .panel--create:not(.panel--round)) {
+    padding-top: clamp(12px, 100vh - 824px, 48px);
+  }
+  /* On short windows the lobby card gives up height rather than clip */
+  .card-how-to,
+  .panel--create:not(.panel--round) { max-height: 100%; }
+}
+
+/* ---------- index + create-game: header never clips (Samara 2026-12-08) ----------
+   These pages may scroll on very short windows instead of cutting off
+   the varbatim title; card keeps its full 560px height.             */
+@media (min-width: 961px) and (min-height: 640px) {
+  body:has(main > .card-how-to, main > .panel--join, main > .panel--create:not(.panel--round)) {
+    height: auto;
+    min-height: 100vh;
+    justify-content: flex-start;
+    padding: 24px 24px 44px;
+    overflow-y: auto;
+  }
+  body:has(main > .card-how-to, main > .panel--join, main > .panel--create:not(.panel--round)) .site-header {
+    padding-top: 0;
+  }
+  main:has(> .card-how-to, > .panel--join, > .panel--create:not(.panel--round)) {
+    flex: 0 0 auto;
+    padding-top: clamp(16px, 100vh - 776px, 32px);
+  }
+  .card-how-to,
+  .panel--create:not(.panel--round) { max-height: none; }
+}
+
+/* Round 4/5: breathing room under the subtitle (Samara 2026-12-08).
+   Round 5's token chip straddles its card's top edge, so the whole
+   layout moves down 14px and the chip stays centered on that edge. */
+.semantic-layout { margin-top: 14px; }
+
+/* Timer (Samara 2026-12-08): dark arc = time remaining. Starts as a full
+   #1A1A1A ring and drains into #E5E7EB clockwise from 12 o'clock. */
+.timer-dial {
+  background: conic-gradient(
+    #e5e7eb 0turn calc(var(--elapsed) * 1turn),
+    #1a1a1a 0 1turn
+  );
+}
+
+/* Round 4/5 pill spacing (Samara 2026-12-08): evenly between the header
+   divider and the swatch / UI card below */
+.token-layout .chain-pill { margin-top: clamp(8px, 100vh - 778px, 24px); margin-bottom: clamp(4px, 100vh - 830px, 20px); }
+.semantic-layout { margin-top: 24px; }
+
+/* ---------- index: never scrolls (Samara 2026-12-08) ----------
+   Header + switcher + card always fit the window; on short windows the
+   card gives up a little height and its inner spacing tightens.     */
+@media (min-width: 961px) and (min-height: 640px) {
+  body:has(main > .card-how-to, main > .panel--join, main > .panel--create:not(.panel--round)) {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+    padding: 16px 24px;
+  }
+  main:has(> .card-how-to, > .panel--join, > .panel--create:not(.panel--round)) {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding-top: clamp(12px, 100vh - 740px, 32px);
+    padding-bottom: 0;
+  }
+  .card-how-to,
+  .panel--create:not(.panel--round) { max-height: 100%; }
+  .panel--create:not(.panel--round) {
+    padding-top: clamp(16px, 3.2vh, 28px);
+    padding-bottom: clamp(16px, 3.2vh, 28px);
+  }
+}
+
+/* results (Samara 2026-12-08): room above the header and above the
+   floating cards; float kept subtle (max 4px) */
+[data-reveal] > .stage-header { padding-top: 28px; }
+.reveal-stage { padding-top: 28px; }
+@keyframes reveal-float {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-4px); }
+}
+
+/* Round 5 (Samara 2026-12-08): mode pill back in the stage's bottom-right
+   corner, outside the white card; the layout leaves room below the card
+   so they never touch. Tooltip opens to the left, bottom-aligned, so it
+   stays under the card instead of covering the preview pill. */
+/* Round 5 stage: content starts under the header instead of being
+   centered (the corner pill is absolute and takes no space) */
+.stage-body:has(> .mode-badge--stage) {
+  position: relative;
+  align-items: flex-start;               /* top of the stage (row flex) */
+  justify-content: center;               /* still centered left-right */
+  padding-top: 24px;
+  padding-bottom: 48px;
+}
+.mode-badge--stage { right: 20px; bottom: 14px; }
+.term-tip--left {
+  top: auto;
+  bottom: 0;
+  left: auto;
+  right: calc(100% + 10px);
+  translate: none;
+  width: 380px;
+}
+.term-tip--left::before { top: auto; bottom: 15px; left: auto; right: -5px; translate: none; }
+.semantic-layout { margin-top: clamp(8px, 100vh - 776px, 24px); }
+
+/* results (Samara 2026-12-08): eyebrow sits right above its pill.
+   Labels still share a 2-line box (so both pills line up), but the
+   text hugs the bottom of it: 12px above, 8px to the pill. */
+.reveal-col .chain-label {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: flex-end;
+  column-gap: 0.35em;
+  margin: 12px 0 -8px;                 /* column gap is 16px -> 8px */
+}
+.reveal .chain-pill { margin: 0; }     /* Round 4 pill spacing stays on Round 4 */
+
+/* ---------- Round 5: token pill in normal flow (Samara 2026-12-08) ----------
+   The pill no longer straddles the dropdown card: it sits centered above
+   both cards with even gray space above and below. .semantic-panel
+   becomes "display: contents" so the pill and the white card join the
+   layout grid (pill on its own row, the two cards side by side). */
+.semantic-layout {
+  --r5-gap: clamp(10px, (100vh - 640px) / 8, 16px);
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: center;
+  align-items: stretch;
+  row-gap: 0;
+  margin-top: 0;
+}
+.semantic-panel { display: contents; }
+.semantic-layout .token-chip {
+  position: static;
+  translate: none;
+  grid-column: 1 / -1;
+  grid-row: 1;
+  justify-self: center;
+  margin: 0 auto var(--r5-gap);
+  padding: 6px 16px;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  gap: 8px;
+}
+.semantic-layout .token-chip-swatch { width: 20px; height: 20px; }
+.semantic-layout .ui-card { grid-row: 2; grid-column: 1; min-height: clamp(260px, 100vh - 500px, 300px); }
+.semantic-layout .semantic-card { grid-row: 2; grid-column: 2; padding-top: 28px; }
+.stage-body:has(> .mode-badge--stage) { padding-top: var(--r5-gap-top, clamp(10px, (100vh - 640px) / 8, 16px)); }
+/* short windows: the dropdown card tightens so it clears the corner pill */
+.semantic-layout .semantic-card {
+  gap: clamp(10px, (100vh - 688px) / 8, 20px);
+  padding-top: clamp(16px, (100vh - 683px) * 0.1875, 28px);
+  padding-bottom: clamp(14px, (100vh - 693px) * 0.1875, 24px);
+}
+
+/* results (Samara 2026-12-08): 8px under each eyebrow, and the page
+   may grow instead of clipping the Results heading on short windows */
+.reveal-col { row-gap: 16px; }
+.reveal-col .chain-label { margin-bottom: 8px; }
+.reveal-col .chain-label + * { margin-top: -16px; }   /* cancel the column gap: exactly 8px */
+
+/* Round 4 (Samara 2026-12-08): content starts 24px under the header,
+   compact pill (same as Round 5) left-aligned with the Polaroid card */
+.stage-body:has(> .token-layout) {
+  align-items: flex-start;               /* top of the stage (row flex) */
+  justify-content: center;
+  padding-top: 24px;
+}
+.token-layout .chain-pill {
+  align-self: flex-start;
+  margin: 0 0 calc(12px - var(--tl-gap)); /* exactly 12px to the card */
+  padding: 6px 16px;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+.token-layout { --tl-gap: 24px; gap: var(--tl-gap); }
+@media (min-width: 961px) and (min-height: 640px) {
+  .token-layout { --tl-gap: clamp(10px, 2vh, 24px); }
+}
+
+/* results (Samara 2026-12-08): columns centered in the stage, equal
+   space above and below */
+.reveal-stage { padding-top: 12px; padding-bottom: 12px; }
+.reveal-col .chain-label { margin-top: 0; }
+
+/* Rounds 4 + 5 (Samara 2026-12-08): mode badge in the top-right corner
+   of the white header; its guide opens downward. The badge is anchored
+   to the whole stage column, not the gray stage body. */
+.stage:has(.mode-badge) { position: relative; }
+.stage-body:has(> .mode-badge) { position: static; }
+.stage .mode-badge,
+.stage .mode-badge--stage {
+  top: 20px;
+  right: 24px;
+  bottom: auto;
+  z-index: 30;
+}
+.stage .mode-badge .term-tip {
+  top: calc(100% + 8px);
+  bottom: auto;
+  right: 0;
+  left: auto;
+  translate: none;
+  width: 260px;
+  z-index: 30;
+}
+.stage .mode-badge .term-tip::before { top: -5px; bottom: auto; left: auto; right: 28px; translate: none; }
+
+/* Round 4 (Samara 2026-12-08): pill centered over the Polaroid again,
+   with room above it; the stage never clips the pill's top edge */
+.stage-body:has(> .token-layout) { padding-top: 20px; overflow: visible; }
+.token-layout .chain-pill {
+  align-self: center;
+  margin: clamp(6px, 100vh - 690px, 16px) auto calc(12px - var(--tl-gap));   /* 12px to the card */
+}
+
+/* Round 4 (Samara 2026-12-08): shorter swatch so the red token hint
+   always clears the white footer */
+.token-layout .hue-preview--compact .hue-preview-color { height: 150px; }
+.stage-body:has(> .token-layout) { padding-bottom: 20px; }
+/* hint stays on one line; swatch gives up height on short windows */
+.token-layout [data-token-hint] { white-space: nowrap; max-width: none; }
+.token-layout .hue-preview--compact .hue-preview-color { height: clamp(72px, (100vh - 600px) * 0.8, 150px); min-height: 0; }
+
+/* Round 5 dropdown card (Samara 2026-12-08): each label groups with its
+   own dropdown (6px), 16px before the second field, 20px before the
+   preview pill. The badge moved to the header, so the stage no longer
+   needs extra room at the bottom. */
+.semantic-layout .semantic-card { gap: 0; }
+.semantic-field { gap: 6px; }
+.semantic-field + .semantic-field { margin-top: 16px; }
+.semantic-card .semantic-preview { margin-top: 20px; padding-top: 0; gap: 8px; }
+.semantic-card .semantic-preview-pill { margin-top: 0; }
+.stage-body:has(> .semantic-layout) { padding-bottom: 24px; }

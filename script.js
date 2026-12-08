@@ -2,7 +2,11 @@
    varbatim — shared UI toggles for every page
    ========================================================== */
 
-document.addEventListener("DOMContentLoaded", () => {
+// script.js is loaded (without defer) at the end of <body>, so the page's
+// elements already exist: run right away, before the first paint, instead
+// of waiting for DOMContentLoaded. (Falls back to waiting if ever loaded
+// from <head>.)
+function varbatimInit() {
 
   /* ---------- Ambient background shapes (every page) ----------
      Exact shapes from Figma (page Direction2, nodes 127:651–127:665):
@@ -57,25 +61,23 @@ document.addEventListener("DOMContentLoaded", () => {
   const NICKNAME_KEY = "varbatim-nickname";
 
   /* ---------- Lobby progression (create-game.html) ----------
-     Ready = nickname saved AND settings confirmed.
-     When ready: Player 2 joins, counter shows (2/4), Start Game turns on.
-     If the host goes back to "Change Settings", Start Game turns off
-     again (Player 2 stays in the lobby once they have joined).        */
+     The default settings count as saved, so the lobby is ready as soon
+     as Player 2 joins (simulated after data-join-delay ms, 1500).
+     Ready = Player 2 in the lobby AND no unconfirmed setting changes.
+     Picking a different setting turns Start Game off until Confirm
+     Changes saves it.                                                 */
   function updateLobby() {
     const startGame = document.querySelector("[data-start-game]");
     if (!startGame) return;
 
-    const nicknameSaved = Boolean(localStorage.getItem(NICKNAME_KEY));
-    const settingsConfirmed = Boolean(document.querySelector("[data-confirm-scope].is-locked"));
-    const ready = nicknameSaved && settingsConfirmed;
-
-    if (ready) {
-      document.querySelectorAll("[data-joins-next]").forEach((p) => { p.hidden = false; });
-    }
+    const p2In = [...document.querySelectorAll("[data-joins-next]")].some((p) => !p.hidden);
+    const settingsDirty = Boolean(document.querySelector("[data-confirm-scope].is-dirty"));
+    const ready = p2In && !settingsDirty;
 
     const players = document.querySelectorAll(".player-list .player-user:not([hidden])").length;
-    const total = document.querySelectorAll(".player-list .player-user").length;
     const counter = document.querySelector("[data-player-count]");
+    const total = Number(counter && counter.dataset.capacity) ||
+      document.querySelectorAll(".player-list .player-user").length;
     if (counter) counter.textContent = `(${players}/${total})`;
 
     startGame.classList.toggle("is-disabled", !ready);
@@ -84,29 +86,6 @@ document.addEventListener("DOMContentLoaded", () => {
     else startGame.setAttribute("tabindex", "-1");
   }
 
-  /* ---------- View toggle (index: How to Play card <-> Join form) ----------
-     A button with data-tab="panel-id" shows that panel and hides the other
-     [data-panel] sections. Clicking it again goes back to data-tab-back.   */
-  const panels = document.querySelectorAll("[data-panel]");
-  const tabs = document.querySelectorAll("[data-tab]");
-
-  function showPanel(id) {
-    panels.forEach((panel) => { panel.hidden = panel.id !== id; });
-    tabs.forEach((tab) => {
-      tab.setAttribute("aria-pressed", String(tab.dataset.tab === id));
-    });
-  }
-
-  tabs.forEach((tab) => {
-    tab.addEventListener("click", () => {
-      const isOpen = !document.getElementById(tab.dataset.tab).hidden;
-      showPanel(isOpen && tab.dataset.tabBack ? tab.dataset.tabBack : tab.dataset.tab);
-    });
-  });
-
-  // Links like index.html#join-view open that panel directly
-  const fromHash = location.hash && document.getElementById(location.hash.slice(1));
-  if (fromHash && fromHash.hasAttribute("data-panel")) showPanel(fromHash.id);
 
   /* ---------- Game settings (create-game -> rounds) ----------
      Saved when "Confirm Changes" locks the settings, e.g.
@@ -427,6 +406,7 @@ document.addEventListener("DOMContentLoaded", () => {
     updatePreview(scope);
     const { button, mode, labels } = confirmParts(scope);
     if (!button) return;
+    if (mode === "dirty") { markDirty(scope); return; }
     button.disabled = false;
     if (mode === "choice" && scope.classList.contains("is-confirmed")) {
       scope.classList.remove("is-confirmed");
@@ -550,7 +530,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const match = value.match(TOKEN_PATTERN);
       if (match && SCALES[mode].includes(Number(match[2]))) token = value;
       else error = guidesOn()
-        ? `Invalid format — hover over ${mode} to see the scale guide`
+        ? `Invalid format. Hover over ${mode} to see the scale guide`
         : "Invalid token name or scale value";
     }
 
@@ -866,7 +846,15 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      // "lock" mode (create-game settings)
+      // "dirty" mode (create-game settings): save, then back to muted
+      if (mode === "dirty") {
+        saveSettings(scope);
+        scope.savedSettings = norm(readSettings());   // new baseline
+        markDirty(scope);
+        return;
+      }
+
+      // "lock" mode (kept for reference; no page uses it now)
       const locked = scope.classList.toggle("is-locked");
       button.textContent = locked ? labels.change : labels.confirm;
       scope.querySelectorAll("[data-single-select] .pill").forEach((p) => {
@@ -893,33 +881,256 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   if (savedName) showPlayer1(savedName);
 
-  const nickForm = document.querySelector("[data-nickname-form]");
-  if (nickForm) {
+  /* Save nickname (index join form + create-game), dirty-state logic:
+     muted/disabled while the field is empty or matches the saved name;
+     solid charcoal as soon as a different name is typed; muted again
+     ("Saved!") right after saving.                                   */
+  let hasTriggeredP2 = false; // one-time guard: Player 2 joins only once
+  function scheduleJoin() {
+    const waiting = [...document.querySelectorAll("[data-joins-next]")].filter((p) => p.hidden);
+    if (!waiting.length || hasTriggeredP2) return;
+    hasTriggeredP2 = true;
+    setTimeout(() => {
+      waiting.forEach((p) => { p.hidden = false; p.classList.add("is-joining"); });
+      updateLobby();
+    }, Number(waiting[0].dataset.joinDelay) || 900);
+  }
+
+  function saveNickname(input, save) {
+    const name = input.value.trim();
+    if (!name) return;
+    localStorage.setItem(NICKNAME_KEY, name);
+    showPlayer1(name);
+    if (save) { save.textContent = "Saved!"; save.disabled = true; }
+    updateLobby();
+  }
+
+  document.querySelectorAll("[data-nickname-form]").forEach((nickForm) => {
     const input = nickForm.querySelector("[data-nickname-input]");
     const save = nickForm.querySelector("[data-nickname-save]");
     if (savedName) input.value = savedName;
+    save.disabled = true;
 
-    // Button is only active when there is new, non-empty text to save
     input.addEventListener("input", () => {
       const name = input.value.trim();
       save.textContent = "Save nickname";
       save.disabled = name === "" || name === localStorage.getItem(NICKNAME_KEY);
     });
 
-    // Click "Save nickname" or press Enter in the input
-    nickForm.addEventListener("submit", (event) => {
+    // Click "Save nickname" or press Enter in the field
+    save.addEventListener("click", (event) => {
       event.preventDefault();
-      const name = input.value.trim();
-      if (!name) return;
-      localStorage.setItem(NICKNAME_KEY, name);
-      showPlayer1(name);
-      save.textContent = "Saved!";
-      save.disabled = true;
-      updateLobby();
+      saveNickname(input, save);
+    });
+    input.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter") return;
+      event.preventDefault();
+      if (!save.disabled) saveNickname(input, save);
+    });
+    if (nickForm.tagName === "FORM") nickForm.addEventListener("submit", (e) => e.preventDefault());
+  });
+
+
+  /* ---------- Game settings: dirty state (create-game) ----------
+     Saved settings (or the defaults, saved on first visit) are restored
+     on load and Confirm Changes stays muted. Picking anything different
+     lights Confirm Changes up and pauses Start Game; confirming (or
+     clicking back to the saved values) clears it.                    */
+  function currentSettings(scope) {
+    const out = {};
+    scope.querySelectorAll("[data-setting]").forEach((group) => {
+      const picked = group.querySelector(".pill.is-selected");
+      if (picked) out[group.dataset.setting] = picked.dataset.value || picked.textContent.trim();
+    });
+    return out;
+  }
+
+  // Compare picks against the last confirmed snapshot (kept on the scope,
+  // set on load and on Confirm Changes), as trimmed strings
+  const norm = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, String(v).trim()]));
+  function markDirty(scope) {
+    if (!scope.savedSettings) scope.savedSettings = norm(readSettings());
+    const saved = scope.savedSettings;
+    const now = norm(currentSettings(scope));
+    const dirty = Object.keys(now).some((k) => saved[k] !== now[k]);
+    scope.classList.toggle("is-dirty", dirty);
+    const { button } = confirmParts(scope);
+    if (button) button.disabled = !dirty;
+    updateLobby();
+  }
+
+  document.querySelectorAll('[data-confirm-scope] [data-confirm-mode="dirty"]').forEach((button) => {
+    const scope = button.closest("[data-confirm-scope]");
+    const saved = readSettings();
+    // Restore saved picks; first visit: save the defaults as they are
+    scope.querySelectorAll("[data-setting]").forEach((group) => {
+      const want = saved[group.dataset.setting];
+      if (want === undefined) return;
+      const pill = [...group.querySelectorAll(".pill")].find((p) =>
+        String(p.dataset.value || p.textContent.trim()) === String(want));
+      if (!pill) return;
+      group.querySelectorAll(".pill").forEach((p) => {
+        p.classList.toggle("is-selected", p === pill);
+        p.setAttribute("aria-pressed", String(p === pill));
+      });
+    });
+    if (Object.keys(saved).length === 0) saveSettings(scope);
+    // Baseline = what's on screen now (restored or defaults), saved as-is
+    saveSettings(scope);
+    scope.savedSettings = norm(readSettings());
+    markDirty(scope);
+
+    // Any setting pill click re-checks right after the selection moves
+    scope.querySelectorAll("[data-setting]").forEach((group) =>
+      group.addEventListener("click", () => setTimeout(() => markDirty(scope), 0)));
+  });
+
+  // Player 2 joins 900ms after the user's first REAL click on a Game
+  // Settings pill or Save nickname. Nothing triggers it on page load.
+  function onSetupClick(e) {
+    if (!e.isTrusted) return;
+    scheduleJoin();
+  }
+  // "Copy Lobby URL" -> "URL copied!" (dark) for 2s, then back. No real URL.
+  document.querySelectorAll("[data-copy-url]").forEach((btn) => {
+    const label = btn.textContent;
+    let t = null;
+    btn.addEventListener("click", () => {
+      btn.textContent = "URL copied!";
+      btn.classList.add("is-copied");
+      clearTimeout(t);
+      t = setTimeout(() => {
+        btn.textContent = label;
+        btn.classList.remove("is-copied");
+      }, 2000);
+    });
+  });
+
+  if (document.querySelector("[data-joins-next]")) {
+    document.querySelectorAll("[data-setting] .pill, [data-nickname-save]").forEach((el) => {
+      el.addEventListener("click", onSetupClick);
     });
   }
 
   updateLobby();
+
+  /* ---------- index.html views: How to Play / Create Game / Join Game ----------
+     The Create Game and Join Game tabs swap views in place (no page load,
+     URL kept in sync with history.replaceState). Join Lobby turns the
+     Create Game view into the guest lobby: host listed first, host's
+     preset settings locked, host "starts" after 3.5s.                 */
+  const views = document.querySelectorAll("[data-view]");
+  const viewTabs = document.querySelectorAll("[data-view-tab]");
+  const lobby = document.querySelector(".player-list");
+  if (views.length && lobby) {
+    const HOST = { duration: 30, tokenSystem: "Tailwind", guides: "On" };
+    const host = lobby.querySelector("[data-joins-next]");
+    const you = lobby.querySelector("[data-player1-name]").closest("li");
+    const start = document.querySelector("[data-start-game]");
+    const title = document.querySelector(".lobby-header .title-large");
+    const scope = document.querySelector(".settings[data-confirm-scope]");
+    const joinForm = document.querySelector("[data-join-form]");
+    const nick = joinForm.querySelector("[data-join-nickname]");
+    const code = joinForm.querySelector("[data-join-code]");
+    const go = joinForm.querySelector("[data-join-submit]");
+    const waiting = document.createElement("p");
+    waiting.className = "pill waiting-pill";
+    waiting.setAttribute("role", "status");
+    waiting.textContent = "Waiting for host to start...";
+    waiting.hidden = true;
+    start.after(waiting);
+    let launch = null;
+
+    const setPills = (values, locked) => {
+      document.querySelectorAll("[data-setting]").forEach((g) => {
+        g.querySelectorAll(".pill").forEach((p) => {
+          if (values) p.classList.toggle("is-selected", p.dataset.value === String(values[g.dataset.setting]));
+          p.disabled = locked;
+        });
+      });
+    };
+
+    // Show one view + mark its tab (instant swap, card stays fully opaque)
+    const showView = (name, tab, url) => {
+      views.forEach((v) => {
+        const on = v.dataset.view === name;
+        v.hidden = !on;
+      });
+      viewTabs.forEach((t) => {
+        if (t.dataset.viewTab === tab) t.setAttribute("aria-current", "page");
+        else t.removeAttribute("aria-current");
+      });
+      if (url) history.replaceState(null, "", url);
+    };
+
+    const setGuest = (guest, roomCode) => {
+      document.body.classList.toggle("is-guest", guest);
+      title.textContent = roomCode || "BlueGreenToken";
+      start.hidden = guest;
+      waiting.hidden = !guest;
+      clearTimeout(launch);
+      if (guest) {
+        host.hidden = false;
+        hasTriggeredP2 = true;                     // host is already here
+        lobby.prepend(host);
+        setPills(HOST, true);
+        scope.classList.remove("is-dirty");
+        launch = setTimeout(() => {
+          localStorage.setItem(SETTINGS_KEY, JSON.stringify(HOST));
+          location.href = "round-1.html";
+        }, 3500);
+      } else {
+        you.after(host);                           // you (host) first again
+        const saved = readSettings();
+        setPills(Object.keys(saved).length ? saved : null, false);
+        markDirty(scope);
+      }
+      updateLobby();
+    };
+
+    const openCreate = () => {
+      if (document.body.classList.contains("is-guest")) setGuest(false);
+      showView("create", "create", "index.html?tab=create");
+    };
+    // Join Game always opens a fresh entry form (and leaves any guest lobby)
+    const openJoin = () => {
+      if (document.body.classList.contains("is-guest")) setGuest(false);
+      nick.value = "";
+      code.value = "BlueGreenToken";
+      checkJoin();
+      showView("join", "join", "index.html?tab=join");
+    };
+    const openGuest = (roomCode) => {
+      setGuest(true, roomCode);
+      showView("create", "join", `index.html?mode=join&code=${encodeURIComponent(roomCode)}`);
+    };
+
+    // Join Lobby: on once both fields have text
+    const checkJoin = () => { go.disabled = !(nick.value.trim() && code.value.trim()); };
+    joinForm.addEventListener("input", checkJoin);
+    joinForm.querySelector("[data-sample-code]").addEventListener("click", (e) => {
+      code.value = e.currentTarget.dataset.sampleCode; checkJoin();
+    });
+    joinForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (go.disabled) return;
+      localStorage.setItem(NICKNAME_KEY, nick.value.trim());
+      showPlayer1(nick.value.trim());
+      openGuest(code.value.trim());
+    });
+
+    viewTabs.forEach((t) => t.addEventListener("click", (e) => {
+      e.preventDefault();
+      if (t.dataset.viewTab === "create") openCreate(); else openJoin();
+    }));
+
+    // Starting view from the URL (create-game.html redirects here too)
+    const params = new URLSearchParams(location.search);
+    if (params.get("mode") === "join") openGuest(params.get("code") || "BlueGreenToken");
+    else if (params.get("tab") === "create") showView("create", "create");
+    else if (params.get("tab") === "join" || location.hash === "#join-view") openJoin();
+    else checkJoin();
+  }
 
   /* ---------- End-of-round helpers (used by the timer) ---------- */
   function lockRound(scope) {
@@ -1004,6 +1215,120 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 1000);
   });
 
+  /* ---------- Final reveal (results.html) ----------
+     Plays both chains back from localStorage:
+       Chain A (left)  = started by Player 1: chainA_adj, chainA_color,
+                         chainA_hue, chainA_token, chainA_semantic
+       Chain B (right) = started by Player 2: chainB_* keys
+     Timeline (Figma annotations on Results_* frames):
+       Stage 1  Adjectives -> Color: Polaroids float for 4s, then glide up
+       Stage 2  #HEX -> line -> primary token -> line -> semantic token;
+                each step lights up (0.2s pop) after the line above fills
+                (0.4s); hold 4s, then glide up
+       Stage 3  semantic token above the "Completed!" card painted on the
+                Round 5 element; float 3s, then Play Again / Leave Game
+                fade in (0.3s). Replay restarts from Stage 1.            */
+  const reveal = document.querySelector("[data-reveal]");
+  if (reveal) {
+    const FALLBACK = {
+      A: { adj: "bold", color: "lavender", hex: "#6B4FC8", token: "lavender-60", semantic: "background-primary", element: "Card_Background" },
+      B: { adj: "cozy", color: "mint", hex: "#2FA37A", token: "mint-60", semantic: "text-success", element: "Text" },
+    };
+    const chainData = (c) => {
+      const f = FALLBACK[c];
+      const tok = readPick(`chain${c}_token`);
+      const sem = readPick(`chain${c}_semantic`);
+      const hex = (readPick(`chain${c}_hue`).hex || tok.hex || sem.hex || f.hex).toUpperCase();
+      return {
+        phrase: `${readPick(`chain${c}_adj`).value || f.adj} ${readPick(`chain${c}_color`).value || f.color}`.toLowerCase(),
+        hex,
+        token: tok.value || f.token,
+        semantic: sem.value || f.semantic,
+        element: sem.element || f.element,
+        finalHex: (sem.hex || tok.hex || hex).toUpperCase(),
+      };
+    };
+
+    // Fill every column of every stage
+    reveal.querySelectorAll("[data-chain-col]").forEach((col) => {
+      const d = chainData(col.dataset.chainCol);
+      col.querySelectorAll("[data-r]").forEach((el) => {
+        const key = el.dataset.r;
+        if (key === "swatch") el.style.background = d.hex;
+        else if (key === "card") {
+          el.dataset.target = d.element;
+          el.style.setProperty("--token-hex", d.finalHex);
+        } else el.textContent = d[key];
+      });
+    });
+
+    const sub = reveal.querySelector("[data-reveal-sub]");
+    const stages = [...reveal.querySelectorAll("[data-reveal-stage]")];
+    const endButtons = reveal.querySelectorAll("[data-reveal-end]");
+    let timers = [];
+    const at = (ms, fn) => timers.push(setTimeout(fn, ms));
+
+    const showStage = (n) => stages.forEach((s, i) => {
+      const k = i + 1;
+      s.classList.toggle("is-active", k === n);
+      s.classList.toggle("is-past", k < n);         // glides up and out
+      s.setAttribute("aria-hidden", String(k !== n));
+    });
+
+    // Clean hand-off, no double exposure: the current stage slides/fades
+    // out (0.25s) and only then does the next one slide/fade in (0.25s)
+    const OUT = 250;
+    const goTo = (n, onIn) => {
+      stages.forEach((s) => {
+        if (s.classList.contains("is-active")) {
+          s.classList.remove("is-active");
+          s.classList.add("is-past");
+          s.setAttribute("aria-hidden", "true");
+        }
+      });
+      at(OUT, () => { showStage(n); if (onIn) onIn(); });
+    };
+
+    const setEnd = (on) => endButtons.forEach((b) => {
+      b.classList.toggle("is-shown", on);
+      if (on) b.removeAttribute("tabindex"); else b.setAttribute("tabindex", "-1");
+      b.setAttribute("aria-hidden", String(!on));
+    });
+
+    function play() {
+      timers.forEach(clearTimeout);
+      timers = [];
+      setEnd(false);
+      reveal.querySelectorAll(".token-chain [data-step]").forEach((s) => s.classList.remove("is-lit", "is-filled"));
+      // Snap everything back below the stage without animating, then start
+      stages.forEach((s) => s.classList.add("no-transition"));
+      showStage(0);
+      void reveal.offsetWidth;
+      stages.forEach((s) => s.classList.remove("no-transition"));
+
+      sub.textContent = "Adjectives → Color";
+      at(30, () => showStage(1));
+
+      // Stage 2 after 4s on Stage 1 (Samara: more time to take it in)
+      const S2 = 4000;
+      at(S2, () => goTo(2, () => { sub.textContent = "Primary & semantic tokens"; }));
+      const STEP = 400;                               // previous step shows 0.4s first
+      const first = S2 + 2 * OUT + 100;               // after the hand-off
+      [1, 2, 3, 4, 5].forEach((n, i) => at(first + i * STEP, () =>
+        reveal.querySelectorAll(`.token-chain [data-step="${n}"]`).forEach((el) =>
+          el.classList.add(n % 2 ? "is-lit" : "is-filled"))));
+      const allLit = first + 4 * STEP + 200;          // last pop finished
+
+      // Stage 3 after a 4s hold on the finished chain; buttons after 3s of floating
+      const S3 = allLit + 4000;
+      at(S3, () => goTo(3));
+      at(S3 + 2 * OUT + 3000, () => setEnd(true));     // Play Again, Leave Game, Replay
+    }
+
+    reveal.querySelector("[data-reveal-replay]").addEventListener("click", play);
+    play();
+  }
+
   /* ---------- How to Play dialog ---------- */
   const dialog = document.getElementById("how-to-play");
   if (dialog) {
@@ -1014,4 +1339,6 @@ document.addEventListener("DOMContentLoaded", () => {
       b.addEventListener("click", () => dialog.close())
     );
   }
-});
+}
+if (document.body && document.querySelector("main")) varbatimInit();
+else document.addEventListener("DOMContentLoaded", varbatimInit);
