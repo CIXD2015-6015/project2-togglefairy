@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Spline+Sans:wght@400;500;600&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Spline+Sans:wght@400;500;600;700&display=swap");
 /* Dark backdrop from the first paint: no white flash between pages */
 html, body { background-color: #1C1D21; }
 
@@ -2158,3 +2158,611 @@ main:has(> .card-how-to, > .panel--join, > .panel--create:not(.panel--round)) {
 .semantic-card .semantic-preview { margin-top: 20px; padding-top: 0; gap: 8px; }
 .semantic-card .semantic-preview-pill { margin-top: 0; }
 .stage-body:has(> .semantic-layout) { padding-bottom: 24px; }
+
+/* ---------- "Match starting in..." countdown (Figma 151:218) ----------
+   Dim + blurred backdrop over the lobby, white card with a 2px charcoal
+   stroke. 0.3s M3 dissolve in; each new number pops slightly. */
+.countdown {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(28, 29, 33, 0.65);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  transition: opacity 0.3s cubic-bezier(0.2, 0, 0, 1);
+}
+.countdown[hidden] { display: none; }
+.countdown.is-open { opacity: 1; }
+.countdown-card {
+  box-sizing: border-box;
+  width: min(960px, 94vw);
+  height: min(560px, 80vh);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 40px;
+  background: #ffffff;
+  border: 2px solid #1a1a1a;
+  border-radius: 7px;
+  transform: scale(0.96);
+  transition: transform 0.3s cubic-bezier(0.2, 0, 0, 1);
+}
+.countdown.is-open .countdown-card { transform: scale(1); }
+.countdown-title {
+  margin: 0;
+  color: #1a1a1a;
+  font: 600 45px/52px var(--font-family);
+  text-align: center;
+}
+.countdown-number {
+  margin: 0;
+  color: #1a1a1a;
+  font: 700 128px/1 var(--font-family);
+  font-variant-numeric: tabular-nums;
+}
+@keyframes countdown-pop {
+  0%   { transform: scale(0.85); opacity: 0.4; }
+  60%  { transform: scale(1.06); opacity: 1; }
+  100% { transform: scale(1); }
+}
+.countdown-number.is-tick { animation: countdown-pop 0.3s cubic-bezier(0.2, 0, 0, 1); }
+@media (prefers-reduced-motion: reduce) {
+  .countdown, .countdown-card { transition: none; }
+  .countdown-number.is-tick { animation: none; }
+}
+
+/* Lobby footers (Samara 2026-12-11): fixed 64px bars so toggling
+   Start Game / Confirm Changes never changes their height. Scoped to
+   the lobby: round pages reuse .settings-footer for their stage footer. */
+#create-view .settings-footer,
+#create-view .lobby-footer {
+  box-sizing: border-box;
+  height: 64px;
+  min-height: 64px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-block: 0;
+  margin-top: 0;
+}
+/* the lobby column has a 1px border: 63px + border = the same 64px bar */
+#create-view .lobby-footer { height: 63px; min-height: 63px; }
+
+/* Countdown digit (Samara 2026-12-11): roomy line box, nothing clipped,
+   so the curve at the top of the 2 renders cleanly */
+.countdown-card,
+.countdown-number {
+  overflow: visible;
+}
+.countdown-number {
+  line-height: 1.15;
+  padding: 8px;
+  transform-origin: 50% 50%;
+}
+
+/* Countdown digit: Spline Sans's tabular "2" (two.tf) has a stray spike in its outline, so use the default figures */
+.countdown-number { font-variant-numeric: normal; font-feature-settings: "tnum" 0; }
+
+/* =====================================================================
+   HOW TO PLAY CAROUSEL (Figma 148:1317 cards, 154:495 Carousel_Space)
+   6 square cards loop around a dark stage. Center card: scale 1, full
+   opacity, plays its demo. Neighbours peek at scale .82 / opacity .45.
+   Card artwork is sized in cqw so it scales with the card.
+   ===================================================================== */
+@property --htp-n { syntax: "<integer>"; inherits: true; initial-value: 30; }
+@property --htp-sweep { syntax: "<number>"; inherits: true; initial-value: 0; }
+
+.card-how-to .htp {
+  --htp-size: 304px;
+  --htp-step: calc(var(--htp-size) * 0.91 + 20px);
+  --htp-ink: #1a1a1a;
+  --htp-indigo: #6335f1;
+  --htp-ease: cubic-bezier(0.2, 0, 0, 1);
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 4px;
+  background: #1c1d21;
+  overflow: hidden;
+  outline: none;
+}
+.card-how-to .htp:focus-visible { box-shadow: inset 0 0 0 2px #fff; }
+.htp-track { position: relative; flex: 1 1 auto; min-height: 0; }
+
+.htp-card {
+  --off: 0;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--htp-size);
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  border-radius: 4px;
+  background: #ffffff;
+  overflow: hidden;
+  container-type: inline-size;
+  transform: translate(-50%, -50%) translateX(calc(var(--off) * var(--htp-step))) scale(0.7);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: transform 0.3s var(--htp-ease), opacity 0.3s var(--htp-ease), visibility 0s linear 0.3s;
+  user-select: none;
+}
+.htp-card.is-active,
+.htp-card.is-side {
+  visibility: visible;
+  transition: transform 0.3s var(--htp-ease), opacity 0.3s var(--htp-ease), visibility 0s;
+}
+.htp-card.is-active {
+  z-index: 2;
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+.htp-card.is-side {
+  z-index: 1;
+  opacity: 0.45;
+  pointer-events: auto;
+  cursor: pointer;
+  transform: translate(-50%, -50%) translateX(calc(var(--off) * var(--htp-step))) scale(0.82);
+}
+.htp-card.is-side:hover { opacity: 0.6; }
+.htp-card.is-side:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+.htp-art {
+  position: relative;
+  flex: 0 0 82%;
+  background: #f3f4f6;
+  overflow: hidden;
+  font-family: var(--font-family);
+  color: var(--htp-ink);
+}
+.htp-caption {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0 14px;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  text-align: center;
+  color: #1a1a1a;
+  text-wrap: balance;
+}
+
+/* shared positioning: --x/--y = element center, --r = tilt */
+.htp-at {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  transform: translate(-50%, -50%) rotate(var(--r, 0deg));
+}
+
+/* pills */
+.htp-chip {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  padding: 2cqw 5cqw;
+  border: 1px solid var(--htp-ink);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 4.6cqw;
+  line-height: 1.2;
+  font-weight: 500;
+}
+.htp-slot { display: inline-grid; margin-left: 0.3em; }
+.htp-blank,
+.htp-fill { grid-area: 1 / 1; }
+.htp-blank { align-self: end; width: 13cqw; height: 0; margin-bottom: 0.25em; border-bottom: 1.5px solid var(--htp-ink); }
+.htp-fill { opacity: 0; }
+
+/* Card 3 swatches */
+.htp-square {
+  width: 13.5cqw;
+  aspect-ratio: 1;
+  border-radius: 1cqw;
+  background: var(--c);
+}
+
+/* Card 4 polaroid + input */
+.htp-polaroid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3cqw;
+  width: 51cqw;
+  padding: 2.4cqw 2.4cqw 3cqw;
+  box-sizing: border-box;
+  border-radius: 1cqw;
+  background: #fff;
+}
+.htp-polaroid-color { width: 100%; height: 30cqw; border-radius: 0.6cqw; background: var(--htp-indigo); }
+.htp-hex {
+  padding: 1cqw 2.4cqw;
+  border: 1px solid #909090;
+  border-radius: 4px;
+  background: #f0f0f0;
+  color: #363636;
+  font-size: 3cqw;
+  line-height: 1;
+}
+.htp-input {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52cqw;
+  height: 9.5cqw;
+  box-sizing: border-box;
+  border: 1px solid var(--htp-ink);
+  border-radius: 4px;
+  background: #fff;
+  font-size: 4cqw;
+  font-weight: 500;
+}
+.htp-caret {
+  display: inline-block;
+  width: 1.5px;
+  height: 1.2em;
+  margin-left: 2px;
+  background: var(--htp-ink);
+}
+
+/* Card 5 token chip, sample UI, dropdowns */
+.htp-token {
+  display: inline-flex;
+  align-items: center;
+  gap: 2cqw;
+  padding: 1.6cqw 3cqw 1.6cqw 2cqw;
+  border: 1px solid #e5e7eb;
+  border-radius: 1cqw;
+  background: #fff;
+  font-size: 4cqw;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.htp-token-swatch { width: 5cqw; height: 5cqw; border-radius: 0.6cqw; background: var(--htp-indigo); }
+.htp-ui {
+  display: grid;
+  place-items: center;
+  width: 38cqw;
+  height: 46cqw;
+  border: 1px solid var(--htp-ink);
+  border-radius: 1cqw;
+  background: #fff;
+}
+.htp-ui-q { font-size: 16cqw; font-weight: 600; line-height: 1; }
+.htp-drop {
+  display: inline-flex;
+  align-items: center;
+  gap: 2cqw;
+  padding: 1.4cqw 2.4cqw;
+  border: 1px solid var(--htp-ink);
+  border-radius: 4px;
+  background: #fff;
+  font-size: 3.4cqw;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.htp-drop i {
+  width: 0;
+  height: 0;
+  border-left: 1cqw solid transparent;
+  border-right: 1cqw solid transparent;
+  border-top: 1.2cqw solid var(--htp-ink);
+}
+.htp-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8cqw;
+  padding: 2cqw 6cqw 2cqw 2.6cqw;
+  border: 1px solid #e5e7eb;
+  border-radius: 4px;
+  background: #fff;
+  font-size: 2.9cqw;
+  line-height: 1.15;
+}
+
+/* Card 6 donut timer: dark ring = time left, light wedge = time used */
+.htp-timer {
+  display: grid;
+  place-items: center;
+  width: 50cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: conic-gradient(#e5e7eb calc(var(--htp-sweep) * 1turn), var(--htp-ink) 0);
+}
+.htp-timer::before {
+  content: "";
+  grid-area: 1 / 1;
+  width: 74%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #f3f4f6;
+}
+.htp-timer-num {
+  grid-area: 1 / 1;
+  font-size: 15cqw;
+  font-weight: 700;
+  line-height: 1;
+  counter-reset: htp-n var(--htp-n);
+}
+.htp-timer-num::after { content: counter(htp-n); }
+
+/* animated arrow cursor: tip sits on (left, top) */
+.htp-cursor {
+  position: absolute;
+  left: var(--x0);
+  top: var(--y0);
+  width: 9cqw;
+  height: 9cqw;
+  margin: -0.8cqw 0 0 -0.8cqw;
+  transform-origin: 10% 10%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* dots */
+.htp-dots {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0 16px;
+}
+.htp-dot {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.htp-dot::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+  transition: background-color 0.3s var(--htp-ease), transform 0.3s var(--htp-ease);
+}
+.htp-dot:hover::before { background: rgba(255, 255, 255, 0.55); }
+.htp-dot[aria-current="true"]::before { background: #ffffff; transform: scale(1.45); }
+.htp-dot:focus-visible { outline: 2px solid #fff; outline-offset: -2px; border-radius: 50%; }
+
+/* ---------- micro-animations (center card only; restart on arrival) ---------- */
+.htp-card.is-active .htp-cursor { animation: htp-cursor 4s var(--htp-ease) infinite; }
+.htp-card.is-active .htp-target { animation: htp-select 4s linear infinite; }
+.htp-card.is-active .htp-art--3 .htp-target { animation-name: htp-select-thick; }
+.htp-card.is-active .htp-blank { animation: htp-hide 4s linear infinite; }
+.htp-card.is-active .htp-fill { animation: htp-show 4s linear infinite; }
+.htp-card.is-active .htp-caret { animation: htp-blink 1s steps(1, end) infinite; }
+.htp-card.is-active .htp-cursor--5 { animation: htp-cursor-5 6s var(--htp-ease) infinite; }
+.htp-card.is-active .htp-ui { animation: htp-ui-fill 6s linear infinite; }
+.htp-card.is-active .htp-ui-q { animation: htp-ui-q 6s linear infinite; }
+.htp-card.is-active .htp-timer { animation: htp-sweep 5s linear infinite; }
+.htp-card.is-active .htp-timer-num { animation: htp-count 5s linear infinite; }
+
+@keyframes htp-cursor {
+  0%        { left: var(--x0); top: var(--y0); opacity: 0; transform: scale(1); }
+  8%        { left: var(--x0); top: var(--y0); opacity: 1; }
+  40%       { left: var(--x1); top: var(--y1); transform: scale(1); }
+  45%       { transform: scale(0.8); }
+  52%       { transform: scale(1); }
+  86%       { left: var(--x1); top: var(--y1); opacity: 1; }
+  96%, 100% { left: var(--x1); top: var(--y1); opacity: 0; }
+}
+/* 1px -> 2px border (inset ring adds the 2nd pixel so nothing shifts) */
+@keyframes htp-select {
+  0%, 44.9%   { box-shadow: none; }
+  45%, 94.9%  { box-shadow: inset 0 0 0 1px var(--htp-ink); }
+  95%, 100%   { box-shadow: none; }
+}
+@keyframes htp-select-thick {
+  0%, 44.9%   { box-shadow: none; }
+  45%, 94.9%  { box-shadow: 0 0 0 2.5px var(--htp-ink); }
+  95%, 100%   { box-shadow: none; }
+}
+@keyframes htp-hide {
+  0%, 44.9%  { opacity: 1; }
+  45%, 94.9% { opacity: 0; }
+  95%, 100%  { opacity: 1; }
+}
+@keyframes htp-show {
+  0%, 44.9%  { opacity: 0; }
+  45%, 94.9% { opacity: 1; }
+  95%, 100%  { opacity: 0; }
+}
+@keyframes htp-blink {
+  0%   { opacity: 1; }
+  50%  { opacity: 0; }
+}
+@keyframes htp-ui-fill {
+  0%, 24.9%   { background: #fff; box-shadow: none; }
+  25%, 95.9%  { background: var(--htp-indigo); box-shadow: inset 0 0 0 1px var(--htp-ink); }
+  96%, 100%   { background: #fff; box-shadow: none; }
+}
+@keyframes htp-ui-q {
+  0%, 24.9%   { color: var(--htp-ink); }
+  25%, 95.9%  { color: #fff; }
+  96%, 100%   { color: var(--htp-ink); }
+}
+/* Card 6 (Samara 2026-12-13, calm version): real-time ticks 30 -> 29 -> 28 -> 27 -> 26
+   (1s each), hold 26 for 0.5s, then the wedge eases back to a full ring at 30. 5s loop:
+   0-4s ticking (20% per second), 4-4.5s hold, 4.5-5s reset. Wedge = 1/30 turn per second. */
+@keyframes htp-sweep {
+  0%       { --htp-sweep: 0; }
+  80%, 90% { --htp-sweep: 0.1333; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  100%     { --htp-sweep: 0; }
+}
+@keyframes htp-count {
+  0%, 19.99%  { --htp-n: 30; }
+  20%, 39.99% { --htp-n: 29; }
+  40%, 59.99% { --htp-n: 28; }
+  60%, 79.99% { --htp-n: 27; }
+  80%, 89.99% { --htp-n: 26; }
+  90%, 100%   { --htp-n: 30; }
+}
+
+/* ---------- Card 5 v2 (Samara 2026-12-13): matches Round 5 ----------
+   1) click the ? card -> it fills indigo and Property auto-fills "bg"
+   2) click Intent -> menu opens right under it -> pick Primary       */
+.htp-drops {
+  position: absolute;
+  left: 58%;
+  top: 22%;
+  width: 34cqw;
+  display: flex;
+  flex-direction: column;
+  gap: 3cqw;
+}
+.htp-drops .htp-drop { justify-content: space-between; box-sizing: border-box; width: 100%; }
+.htp-swap { display: inline-grid; }
+.htp-swap b { grid-area: 1 / 1; font-weight: inherit; }
+.htp-swap b + b { opacity: 0; }
+.htp-intent { position: relative; }
+.htp-menu--intent {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 1cqw);
+  padding: 1.2cqw;
+  gap: 0;
+  border-color: var(--htp-ink);
+  opacity: 0;
+  visibility: hidden;
+  z-index: 2;
+}
+.htp-menu--intent span { padding: 0.8cqw 1.4cqw; border-radius: 0.6cqw; }
+
+.htp-card.is-active .htp-cursor--5 { animation: htp-cursor-5 6s var(--htp-ease) infinite; }
+.htp-card.is-active .htp-drop--property { animation: htp-ring-25 6s linear infinite; }
+.htp-card.is-active .htp-drop--property .htp-swap b:first-child { animation: htp-off-25 6s linear infinite; }
+.htp-card.is-active .htp-drop--property .htp-swap b + b { animation: htp-on-25 6s linear infinite; }
+.htp-card.is-active .htp-drop--intent { animation: htp-ring-48 6s linear infinite; }
+.htp-card.is-active .htp-menu--intent { animation: htp-menu-open 6s linear infinite; }
+.htp-card.is-active .htp-opt-primary { animation: htp-row-hover 6s linear infinite; }
+.htp-card.is-active .htp-drop--intent .htp-swap b:first-child { animation: htp-off-68 6s linear infinite; }
+.htp-card.is-active .htp-drop--intent .htp-swap b + b { animation: htp-on-68 6s linear infinite; }
+
+@keyframes htp-cursor-5 {
+  0%        { left: 90%; top: 88%; opacity: 0; transform: scale(1); }
+  5%        { left: 90%; top: 88%; opacity: 1; }
+  22%       { left: 29%; top: 63%; transform: scale(1); }
+  25%       { transform: scale(0.8); }
+  29%       { left: 29%; top: 63%; transform: scale(1); }
+  45%       { left: var(--ix); top: var(--iy); transform: scale(1); }
+  48%       { transform: scale(0.8); }
+  52%       { left: var(--ix); top: var(--iy); transform: scale(1); }
+  62%       { left: var(--px); top: var(--py); transform: scale(1); }
+  65%       { transform: scale(0.8); }
+  69%       { left: var(--px); top: var(--py); transform: scale(1); }
+  90%       { left: var(--px); top: var(--py); opacity: 1; }
+  97%, 100% { left: var(--px); top: var(--py); opacity: 0; }
+}
+@keyframes htp-ring-25 {
+  0%, 24.9%  { box-shadow: none; }
+  25%, 95.9% { box-shadow: inset 0 0 0 1px var(--htp-ink); }
+  96%, 100%  { box-shadow: none; }
+}
+@keyframes htp-off-25 { 0%, 24.9% { opacity: 1; } 25%, 95.9% { opacity: 0; } 96%, 100% { opacity: 1; } }
+@keyframes htp-on-25  { 0%, 24.9% { opacity: 0; } 25%, 95.9% { opacity: 1; } 96%, 100% { opacity: 0; } }
+@keyframes htp-ring-48 {
+  0%, 47.9%  { box-shadow: none; }
+  48%, 95.9% { box-shadow: inset 0 0 0 1px var(--htp-ink); }
+  96%, 100%  { box-shadow: none; }
+}
+@keyframes htp-menu-open {
+  0%, 47.9%  { opacity: 0; visibility: hidden; }
+  48%, 67.9% { opacity: 1; visibility: visible; }
+  68%, 100%  { opacity: 0; visibility: hidden; }
+}
+@keyframes htp-row-hover {
+  0%, 59.9%  { background: transparent; }
+  60%, 67.9% { background: #f2f2f2; }
+  68%, 100%  { background: transparent; }
+}
+@keyframes htp-off-68 { 0%, 67.9% { opacity: 1; } 68%, 95.9% { opacity: 0; } 96%, 100% { opacity: 1; } }
+@keyframes htp-on-68  { 0%, 67.9% { opacity: 0; } 68%, 95.9% { opacity: 1; } 96%, 100% { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .htp-card { transition: opacity 0.2s linear, visibility 0s; }
+  .htp-card.is-active * { animation: none !important; }
+}
+.htp-cursor { z-index: 3; }
+
+/* Card 5 scale-up (Samara 2026-12-13): ~18% larger so the art fills the stage */
+.htp-art--5 .htp-token { gap: 2.4cqw; padding: 1.9cqw 3.6cqw 1.9cqw 2.4cqw; font-size: 4.7cqw; }
+.htp-art--5 .htp-token { left: 27% !important; top: 13% !important; }
+.htp-art--5 .htp-token-swatch { width: 5.9cqw; height: 5.9cqw; }
+.htp-art--5 .htp-ui { width: 45cqw; height: 54cqw; left: 28% !important; top: 59% !important; }
+.htp-art--5 .htp-ui-q { font-size: 19cqw; }
+.htp-art--5 .htp-drops { left: 56%; top: 19%; width: 40cqw; gap: 3.5cqw; }
+.htp-art--5 .htp-drop { gap: 2.4cqw; padding: 1.7cqw 2.8cqw; font-size: 4cqw; }
+.htp-art--5 .htp-drop i { border-left-width: 1.2cqw; border-right-width: 1.2cqw; border-top-width: 1.4cqw; }
+.htp-art--5 .htp-menu--intent { padding: 1.2cqw; font-size: 3.4cqw; }
+.htp-art--5 .htp-menu--intent span { padding: 0.7cqw 1.6cqw; }
+.htp-art--5 .htp-cursor--5 { --ix: 73% !important; --iy: 41% !important; --px: 68% !important; --py: 52% !important; }
+
+/* Carousel dots spacing (Samara 2026-12-13): cards row -> dots 16px,
+   dots -> bottom of the dark stage 20px. The track is now exactly one
+   card tall and the group sits at the bottom of the stage.            */
+.card-how-to .htp { justify-content: flex-end; padding-bottom: 20px; }
+.htp-track { flex: 0 0 var(--htp-size); }
+.htp-dots { margin-top: 16px; padding: 0; }
+.htp-dot { height: 13px; }
+
+/* Carousel vertical balance + top spacing (Samara 2026-12-13):
+   stage padding 20/0/18 with the cards + dots group centered in it;
+   index/lobby pages start a little higher so the title never clips. */
+.card-how-to .htp { justify-content: center; padding: 20px 0 18px; }
+@media (min-width: 961px) and (min-height: 640px) {
+  body:has(main > .card-how-to, main > .panel--join, main > .panel--create:not(.panel--round)) {
+    padding-top: 16px;
+  }
+  main:has(> .card-how-to, > .panel--join, > .panel--create:not(.panel--round)) {
+    padding-top: clamp(12px, 100vh - 784px, 24px);
+  }
+}
+
+/* Carousel equal 24px rhythm (Samara 2026-12-13): 24 above the cards,
+   24 between cards and dots, 24 below the dots. The card size is
+   derived from the dark box's own height, so the stack always fills it
+   exactly and no empty band is left over.                            */
+.card-how-to .htp {
+  height: auto;
+  padding: 24px 0;
+  justify-content: flex-start;
+  container-type: size;
+}
+.card-how-to .htp-track {
+  --htp-size: calc(100cqh - 37px);                /* 37 = 24 gap + 13 dots row */
+  /* 24px gap between the center card and each scaled (.82) side card;
+     side cards peek in and are cropped by the dark box edge (Samara 2026-12-13) */
+  --htp-step: calc(var(--htp-size) * 0.91 + 24px);
+  flex: 0 0 var(--htp-size);
+}
+.card-how-to .htp-dots { margin-top: 24px; }
+
+/* Card 5 pointer resting spot while out of focus (Samara 2026-12-13):
+   it has no start coordinates of its own, so it used to sit at (0, 0). */
+.htp-card:not(.is-active) .htp-cursor--5 {
+  left: auto;
+  top: auto;
+  right: 56px;
+  bottom: 48px;
+}

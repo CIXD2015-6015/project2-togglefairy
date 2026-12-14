@@ -1041,6 +1041,40 @@ function varbatimInit() {
     start.after(waiting);
     let launch = null;
 
+    /* "Match starting in... 3 -> 2 -> 1" modal, then Round 1.
+       0.3s dissolve in (opacity + scale 0.96 -> 1), one tick per second
+       with a small pop on each number. beforeGo runs just before leaving. */
+    const countdown = document.querySelector("[data-countdown]");
+    const countNum = countdown && countdown.querySelector("[data-countdown-number]");
+    let counting = false;
+    const openCountdown = (beforeGo) => {
+      if (!countdown || counting) return;
+      counting = true;
+      let n = 3;
+      countNum.textContent = n;
+      countdown.hidden = false;
+      void countdown.offsetWidth;                 // let the dissolve start from 0
+      countdown.classList.add("is-open");
+      const tick = setInterval(() => {
+        n -= 1;
+        if (n >= 1) {
+          countNum.textContent = n;
+          countNum.classList.remove("is-tick"); void countNum.offsetWidth; countNum.classList.add("is-tick");
+          return;
+        }
+        clearInterval(tick);
+        if (beforeGo) beforeGo();
+        location.href = "round-1.html";
+      }, 1000);
+    };
+
+    // Host: Start Game opens the countdown instead of jumping straight in
+    start.addEventListener("click", (e) => {
+      e.preventDefault();
+      if (start.classList.contains("is-disabled")) return;
+      openCountdown();
+    });
+
     const setPills = (values, locked) => {
       document.querySelectorAll("[data-setting]").forEach((g) => {
         g.querySelectorAll(".pill").forEach((p) => {
@@ -1075,10 +1109,10 @@ function varbatimInit() {
         lobby.prepend(host);
         setPills(HOST, true);
         scope.classList.remove("is-dirty");
-        launch = setTimeout(() => {
+        // ~2s in the lobby, then the host "starts": same countdown as Start Game
+        launch = setTimeout(() => openCountdown(() => {
           localStorage.setItem(SETTINGS_KEY, JSON.stringify(HOST));
-          location.href = "round-1.html";
-        }, 3500);
+        }), 2000);
       } else {
         you.after(host);                           // you (host) first again
         const saved = readSettings();
@@ -1329,15 +1363,58 @@ function varbatimInit() {
     play();
   }
 
-  /* ---------- How to Play dialog ---------- */
-  const dialog = document.getElementById("how-to-play");
-  if (dialog) {
-    document.querySelectorAll("[data-open-help]").forEach((b) =>
-      b.addEventListener("click", () => dialog.showModal())
-    );
-    document.querySelectorAll("[data-close-help]").forEach((b) =>
-      b.addEventListener("click", () => dialog.close())
-    );
+  /* ---------- How to Play carousel (index) ----------
+     6 cards in a loop. The center card is .is-active (plays its demo),
+     its two neighbours are .is-side (click to bring to center), the
+     rest wait off-stage. --off = position relative to the center.   */
+  const htp = document.querySelector("[data-htp]");
+  if (htp) {
+    const cards = [...htp.querySelectorAll("[data-htp-card]")];
+    const dots = [...htp.querySelectorAll("[data-htp-dot]")];
+    const n = cards.length;
+    let current = 0;
+
+    const render = () => {
+      cards.forEach((card, i) => {
+        let off = (((i - current) % n) + n) % n;
+        if (off > n / 2) off -= n;            // -2 .. 3 for six cards
+        card.style.setProperty("--off", off);
+        card.classList.toggle("is-active", off === 0);
+        card.classList.toggle("is-side", Math.abs(off) === 1);
+        card.setAttribute("aria-hidden", off === 0 ? "false" : "true");
+        if (Math.abs(off) === 1) {
+          card.tabIndex = 0;
+          card.setAttribute("role", "button");
+          card.setAttribute("aria-label", (off < 0 ? "Previous step: " : "Next step: ") + "step " + (i + 1) + " of " + n);
+        } else {
+          card.removeAttribute("tabindex");
+          card.removeAttribute("role");
+          card.setAttribute("aria-label", "Step " + (i + 1) + " of " + n);
+        }
+      });
+      dots.forEach((dot, i) => {
+        if (i === current) dot.setAttribute("aria-current", "true");
+        else dot.removeAttribute("aria-current");
+      });
+    };
+    const go = (i) => { current = ((i % n) + n) % n; render(); };
+
+    cards.forEach((card, i) => {
+      card.addEventListener("click", () => { if (card.classList.contains("is-side")) go(i); });
+      card.addEventListener("keydown", (e) => {
+        if ((e.key === "Enter" || e.key === " ") && card.classList.contains("is-side")) {
+          e.preventDefault();
+          go(i);
+          htp.focus();
+        }
+      });
+    });
+    dots.forEach((dot, i) => dot.addEventListener("click", () => go(i)));
+    htp.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") { e.preventDefault(); go(current + 1); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); go(current - 1); }
+    });
+    render();
   }
 }
 if (document.body && document.querySelector("main")) varbatimInit();
