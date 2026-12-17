@@ -530,7 +530,7 @@ function varbatimInit() {
       const match = value.match(TOKEN_PATTERN);
       if (match && SCALES[mode].includes(Number(match[2]))) token = value;
       else error = guidesOn()
-        ? `Invalid format. Hover over ${mode} to see the scale guide`
+        ? `Invalid format. ${window.innerWidth <= 768 ? "Tap on" : "Hover over"} ${mode} to see the scale guide`
         : "Invalid token name or scale value";
     }
 
@@ -1329,10 +1329,66 @@ function varbatimInit() {
       b.setAttribute("aria-hidden", String(!on));
     });
 
+    // Phones (<= 768px, Samara 2026-12-17, Figma Results 256:669): one chain at
+    // a time in an upward "elevator": Chain A stage 1 -> 2 -> 3, then Chain B
+    // rises from below and plays the same 3 steps; buttons only at the very end.
+    const phoneMQ = window.matchMedia("(max-width: 768px)");
+    const isPhone = () => window.innerWidth <= 768;
+    const M_OUT = 300;                                // 0.3s exit, then 0.3s entry
+    const snapBelow = () => {
+      stages.forEach((s) => s.classList.add("no-transition"));
+      showStage(0);
+      void reveal.offsetWidth;
+      stages.forEach((s) => s.classList.remove("no-transition"));
+    };
+    const mGoTo = (n, onIn) => {
+      stages.forEach((s) => {
+        if (s.classList.contains("is-active")) {
+          s.classList.remove("is-active");
+          s.classList.add("is-past");
+          s.setAttribute("aria-hidden", "true");
+        }
+      });
+      at(M_OUT, () => { showStage(n); if (onIn) onIn(); });
+    };
+    // Plays one chain starting at t0; returns when its UI card has had its moment
+    const mChain = (c, t0) => {
+      at(t0, () => {
+        reveal.dataset.mChain = c;
+        sub.textContent = "Adjectives → Color";
+        snapBelow();
+      });
+      at(t0 + 30, () => showStage(1));
+      const S2 = t0 + 4000;
+      at(S2, () => mGoTo(2, () => { sub.textContent = "Primary & semantic tokens"; }));
+      const STEP = 400;
+      const first = S2 + 2 * M_OUT + 100;
+      [1, 2, 3, 4, 5].forEach((n, i) => at(first + i * STEP, () =>
+        reveal.querySelectorAll(`[data-chain-col="${c}"] .token-chain [data-step="${n}"]`).forEach((el) =>
+          el.classList.add(n % 2 ? "is-lit" : "is-filled"))));
+      const S3 = first + 4 * STEP + 200 + 3000;
+      at(S3, () => mGoTo(3));
+      return S3 + M_OUT + 3000;                       // UI card on screen for 3s
+    };
+    function playPhone() {
+      const endA = mChain("A", 0);
+      // Chain A's UI card glides up and out, then Chain B rises from the bottom
+      at(endA, () => mGoTo(0));
+      const endB = mChain("B", endA + M_OUT);
+      at(endB - 1500, () => setEnd(true));            // 1.5s after Chain B's card lands
+    }
+
     function play() {
       timers.forEach(clearTimeout);
       timers = [];
       setEnd(false);
+      delete reveal.dataset.mChain;
+      if (isPhone()) {
+        reveal.querySelectorAll(".token-chain [data-step]").forEach((s) => s.classList.remove("is-lit", "is-filled"));
+        snapBelow();
+        playPhone();
+        return;
+      }
       reveal.querySelectorAll(".token-chain [data-step]").forEach((s) => s.classList.remove("is-lit", "is-filled"));
       // Snap everything back below the stage without animating, then start
       stages.forEach((s) => s.classList.add("no-transition"));
@@ -1360,6 +1416,8 @@ function varbatimInit() {
     }
 
     reveal.querySelector("[data-reveal-replay]").addEventListener("click", play);
+    // Crossing the 768px line restarts the right timeline (desktop or phone)
+    phoneMQ.addEventListener("change", play);
     play();
   }
 
@@ -1410,11 +1468,250 @@ function varbatimInit() {
       });
     });
     dots.forEach((dot, i) => dot.addEventListener("click", () => go(i)));
+    // Touch swipe on the cards (phones): left = next, right = previous
+    const track = htp.querySelector(".htp-track");
+    let tx = 0, ty = 0, swiping = false;
+    track.addEventListener("touchstart", (e) => {
+      const t = e.changedTouches[0];
+      tx = t.clientX; ty = t.clientY; swiping = true;
+    }, { passive: true });
+    track.addEventListener("touchend", (e) => {
+      if (!swiping) return;
+      swiping = false;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - tx, dy = t.clientY - ty;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) go(current + (dx < 0 ? 1 : -1));
+    }, { passive: true });
     htp.addEventListener("keydown", (e) => {
       if (e.key === "ArrowRight") { e.preventDefault(); go(current + 1); }
       if (e.key === "ArrowLeft") { e.preventDefault(); go(current - 1); }
     });
     render();
+  }
+
+  /* ---------- Phone lobby (max-width 768px, Figma Create_Lobby / Join_Lobby) ----------
+     Moves the nickname row, the settings card, the lobby card and the
+     Start Game footer into [data-m-lobby]: a 2-card switcher (Game
+     Settings / Lobby) driven by swipe or the 2 dots. Every node goes
+     back to its desktop spot when the window is wider than 768px.     */
+  const mLobby = document.querySelector("[data-m-lobby]");
+  if (mLobby) {
+    const mq = window.matchMedia("(max-width: 768px)");
+    const view = document.getElementById("create-view");
+    const mTop = mLobby.querySelector("[data-m-top]");
+    const mTrack = mLobby.querySelector("[data-m-track]");
+    const mSlider = mLobby.querySelector("[data-m-slider]");
+    const mTitle = mLobby.querySelector("[data-m-title]");
+    const mDots = [...mLobby.querySelectorAll("[data-m-dot]")];
+    const mCta = mLobby.querySelector("[data-m-cta]");
+    const mCount = mLobby.querySelector("[data-m-count]");
+    const settingsCard = view.querySelector(".settings[data-confirm-scope]");
+    const lobbyCard = view.querySelector(".panel-col.lobby");
+    const footer = view.querySelector(".lobby-footer");
+    const counter = view.querySelector("[data-player-count]");
+    const players = view.querySelector(".player-list");
+    const moves = [
+      [view.querySelector('label[for="host-nickname"]'), mTop],
+      [view.querySelector("[data-nickname-form]"), mTop],
+      [settingsCard, mTrack],
+      [lobbyCard, mTrack],
+      [footer, mCta, "prepend"],
+    ];
+    const marks = new Map();
+    const slides = [settingsCard, lobbyCard];
+    const TITLES = ["Game Settings", "Lobby"];
+    let active = false;
+    let slide = 0;
+
+    const setSlide = (i) => {
+      slide = i;
+      mTrack.style.setProperty("--i", i);
+      mTitle.textContent = TITLES[i];
+      mDots.forEach((d, j) => {
+        if (j === i) d.setAttribute("aria-current", "true");
+        else d.removeAttribute("aria-current");
+      });
+      slides.forEach((el, j) => { el.inert = active && j !== i; });
+    };
+
+    const waitingText = () => {
+      const w = view.querySelector(".waiting-pill");
+      if (!w) return;
+      if (!w.dataset.desktopText) w.dataset.desktopText = w.textContent;
+      w.textContent = active ? "Waiting for lobby host" : w.dataset.desktopText;
+    };
+
+    const apply = (on) => {
+      if (on === active) return;
+      active = on;
+      if (on) {
+        moves.forEach(([node, dest, how]) => {
+          const mark = document.createComment("m-lobby");
+          node.before(mark);
+          marks.set(node, mark);
+          if (how === "prepend") dest.prepend(node); else dest.append(node);
+        });
+        if (document.body.classList.contains("is-guest")) slide = 1;
+      } else {
+        moves.forEach(([node]) => { marks.get(node).replaceWith(node); });
+        marks.clear();
+      }
+      view.classList.toggle("is-mobile-lobby", on);
+      mLobby.hidden = !on;
+      waitingText();
+      setSlide(slide);
+    };
+
+    mDots.forEach((d, i) => d.addEventListener("click", () => setSlide(i)));
+
+    // Horizontal swipe on the card (ignores mostly-vertical drags)
+    let sx = 0, sy = 0, tracking = false;
+    mSlider.addEventListener("touchstart", (e) => {
+      const t = e.changedTouches[0];
+      sx = t.clientX; sy = t.clientY; tracking = true;
+    }, { passive: true });
+    mSlider.addEventListener("touchend", (e) => {
+      if (!tracking) return;
+      tracking = false;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - sx, dy = t.clientY - sy;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) setSlide(dx < 0 ? 1 : 0);
+    }, { passive: true });
+
+    // "(2/4)" -> "2/4 players in lobby"
+    const syncCount = () => {
+      const m = (counter.textContent || "").match(/(\d+)\s*\/\s*(\d+)/);
+      if (m) mCount.textContent = `${m[1]}/${m[2]} players in lobby`;
+    };
+    new MutationObserver(syncCount).observe(counter, { childList: true, characterData: true, subtree: true });
+    syncCount();
+
+    // Player 2 joins -> slide over to the Lobby card
+    const visiblePlayers = () => players.querySelectorAll(".player-user:not([hidden])").length;
+    let seen = visiblePlayers();
+    new MutationObserver(() => {
+      const n = visiblePlayers();
+      if (active && n > seen && n >= 2) setSlide(1);
+      seen = n;
+    }).observe(players, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
+
+    // Leaving the guest lobby starts back on Game Settings
+    let wasGuest = document.body.classList.contains("is-guest");
+    new MutationObserver(() => {
+      const guest = document.body.classList.contains("is-guest");
+      if (guest !== wasGuest) {
+        if (active) setSlide(guest ? 1 : 0);
+        waitingText();
+        wasGuest = guest;
+      }
+    }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+
+    mq.addEventListener("change", (e) => apply(e.matches));
+    apply(mq.matches);
+  }
+
+  /* ---------- Phones: keep Round 5's live token pill on screen ----------
+     When a dropdown pick changes the [property]-[intent] preview, scroll it
+     just above the sticky Confirm footer (CSS scroll-margin-bottom).     */
+  const semPreview = document.querySelector("[data-semantic-preview]");
+  if (semPreview) {
+    const phone = window.matchMedia("(max-width: 768px)");
+    new MutationObserver(() => {
+      if (phone.matches) semPreview.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }).observe(semPreview, { childList: true, characterData: true, subtree: true });
+  }
+
+  /* ---------- Phone round layout (Figma Round01-Round05, max-width 768px) ----------
+     Footer gets a "1/2 Players Ready" line (hidden on desktop by CSS).
+     The #HEX label doubles as a pill with a swatch (--pill-hex).
+     On phones only: Round 3 shows the #HEX pill above the swatch grid;
+     Round 4 shows the #HEX pill on top and the phrase inside the
+     Polaroid. Nodes go back to their desktop spots above 768px.        */
+  const roundStage = document.querySelector(".round-grid [data-confirm-scope]");
+  if (roundStage && document.querySelector("[data-timer]")) {
+    const footerBar = roundStage.querySelector(".stage-footer");
+    const cards = [...document.querySelectorAll(".player-list .player-user")];
+    if (footerBar && cards.length) {
+      const readyLine = document.createElement("p");
+      readyLine.className = "m-ready";
+      readyLine.setAttribute("aria-hidden", "true");
+      footerBar.append(readyLine);
+      const syncReady = () => {
+        const n = cards.filter((c) => c.classList.contains("is-ready")).length;
+        readyLine.textContent = `${n}/${cards.length} Players Ready`;
+      };
+      cards.forEach((c) => new MutationObserver(syncReady).observe(c, { attributes: true, attributeFilter: ["class"] }));
+      syncReady();
+    }
+
+    const hexLabel = roundStage.querySelector("[data-preview-hex]");
+    if (hexLabel) {
+      const syncHex = () => {
+        const t = hexLabel.textContent.trim();
+        hexLabel.style.setProperty("--pill-hex", /^#[0-9a-f]{6}$/i.test(t) ? t : "#e5e7eb");
+      };
+      new MutationObserver(syncHex).observe(hexLabel, { childList: true, characterData: true, subtree: true });
+      syncHex();
+    }
+
+    const moves = [];
+    const swatches = roundStage.querySelector(".hue-layout [data-swatch-grid]");
+    const tokenLayout = roundStage.querySelector(".token-layout");
+    if (hexLabel && swatches) moves.push([hexLabel, (n) => swatches.before(n)]);
+    if (hexLabel && tokenLayout) {
+      const phrase = tokenLayout.querySelector(".chain-pill");
+      const fig = hexLabel.closest("figure");
+      moves.push([hexLabel, (n) => tokenLayout.prepend(n)]);
+      if (phrase && fig) moves.push([phrase, (n) => fig.append(n)]);
+    }
+    /* Round 5 on phones (Figma Round05_1 / Round05_2): the dropdown card
+       shows one step at a time with a square -> (Next) / <- (Back) button
+       beside it. The guide pill stays in the stage (CSS centers it under
+       the stepper, same spot as Round 4).                              */
+    const semCard = roundStage.querySelector(".semantic-card");
+    if (semCard) {
+      const [f1, f2] = semCard.querySelectorAll(".semantic-field");
+      const dd1 = f1.querySelector("[data-dropdown]");
+      const mkBtn = (label, text) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "m-step-btn";
+        b.setAttribute("aria-label", label);
+        b.textContent = text;
+        return b;
+      };
+      const next = mkBtn("Next: pick the role", "\u2192");
+      const back = mkBtn("Back: pick where it goes", "\u2190");
+      f1.append(next);
+      f2.append(back);
+      const setStep = (n) => { semCard.dataset.mStep = String(n); };
+      const syncNext = () => { next.disabled = !dd1.classList.contains("has-value"); };
+      next.addEventListener("click", () => { if (!next.disabled) setStep(2); });
+      back.addEventListener("click", () => setStep(1));
+      new MutationObserver(syncNext).observe(dd1, { attributes: true, attributeFilter: ["class"] });
+      setStep(1);
+      syncNext();
+    }
+
+    if (moves.length) {
+      const phone = window.matchMedia("(max-width: 768px)");
+      const marks = new Map();
+      const apply = (on) => {
+        if (on) {
+          moves.forEach(([node, put]) => {
+            const mark = document.createComment("m-round");
+            node.before(mark);
+            marks.set(node, mark);
+            put(node);
+          });
+        } else {
+          moves.forEach(([node]) => { const m = marks.get(node); if (m) m.replaceWith(node); });
+          marks.clear();
+        }
+      };
+      phone.addEventListener("change", (e) => apply(e.matches));
+      if (phone.matches) apply(true);
+    }
   }
 }
 if (document.body && document.querySelector("main")) varbatimInit();

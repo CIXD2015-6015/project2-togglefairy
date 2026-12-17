@@ -2766,3 +2766,868 @@ main:has(> .card-how-to, > .panel--join, > .panel--create:not(.panel--round)) {
   right: 56px;
   bottom: 48px;
 }
+
+/* =====================================================================
+   MOBILE BATCH 1 (Samara 2026-12-17, Figma page "Mobile Designs" 164:128:
+   Index_A 176:1693, Join_Lobby 176:1817, Create_Lobby 176:1376,
+   Join_Lobby 164:132, Lobby_Playerlist 252:661, MobileModal 256:204).
+   Everything here is inside max-width 768px, so wider screens are
+   untouched. The phone lobby markup ([data-m-lobby]) is filled by
+   script.js only at this width.
+   ===================================================================== */
+.m-lobby { display: none; }
+
+@media (max-width: 768px) {
+  html, body { overflow-x: clip; }
+
+  /* ---- Compact header: title, tagline, Create / Join side by side ---- */
+  .site-header { padding-top: 40px; }
+  .site-header .display-large { font-size: 56px; line-height: 60px; }
+  .site-header .headline-small { margin-top: 6px; font-size: 18px; line-height: 24px; }
+  .tabs { gap: 16px; margin-top: 20px; }
+
+  main:has(> .card-how-to, > .panel--join, > .panel--create:not(.panel--round)) {
+    display: block;
+    padding: 0 20px 12px;
+  }
+
+  /* ---- How to Play: edge-to-edge dark band, swipe / tap / dots ---- */
+  .card-how-to {
+    box-sizing: border-box;
+    width: calc(100% + 40px);
+    max-width: none;
+    height: auto;
+    max-height: none;
+    margin: 32px -20px 0;
+    padding: 32px 0 28px;
+    border: 0;
+    border-radius: 0;
+    background: var(--color-bg);
+  }
+  .card-how-to h2 { color: var(--color-text-inverse); font-size: 32px; line-height: 40px; font-weight: 600; }
+  .card-how-to .htp {
+    height: auto;
+    margin-top: 20px;
+    padding: 0;
+    border-radius: 0;
+    container-type: normal;
+    background: transparent;
+  }
+  .card-how-to .htp-track {
+    --htp-size: min(300px, 100vw - 100px);          /* ~291px on a 393px phone */
+    --htp-step: calc(var(--htp-size) * 0.91 + 16px); /* 16px gap, sides peek ~35px */
+    flex: 0 0 var(--htp-size);
+    height: var(--htp-size);
+    touch-action: pan-y;
+  }
+  .card-how-to .htp-dots { margin-top: 20px; }
+
+  /* ---- Join Game form card ---- */
+  .panel--join {
+    width: 100%;
+    max-width: none;
+    margin: 32px 0 0;
+    padding: 24px;
+  }
+
+  /* ---- Create / guest lobby: 2-card switcher ---- */
+  #create-view.is-mobile-lobby {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    max-height: none;
+    margin: 24px 0 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    overflow: visible;
+  }
+  #create-view.is-mobile-lobby > .panel-grid { display: none; }
+  .m-lobby { display: flex; flex-direction: column; }
+  .m-lobby[hidden] { display: none !important; }
+
+  .m-top .field-label { display: block; color: var(--color-text-inverse); margin-bottom: 6px; }
+  .m-top .input-row { gap: 10px; margin: 0; }
+  .m-top .text-input { box-sizing: border-box; height: 44px; padding-inline: 12px; font-size: 16px; }
+  .m-top .save-button { flex: none; height: 44px; padding: 0 16px; }
+
+  .m-title { margin: 20px 0 8px; color: var(--color-text-inverse); }
+
+  .m-slider { overflow: hidden; border-radius: var(--radius-sm); touch-action: pan-y; }
+  .m-track {
+    display: flex;
+    align-items: stretch;
+    gap: 20px;
+    transform: translateX(calc(var(--i, 0) * (-100% - 20px)));
+    transition: transform 0.3s cubic-bezier(0.2, 0, 0, 1);
+  }
+  .m-track > * {
+    box-sizing: border-box;
+    flex: 0 0 100%;
+    min-width: 0;
+    min-height: 380px;
+    margin: 0;
+  }
+  .m-track .settings { display: flex; flex-direction: column; }
+  .m-track .settings { justify-content: flex-start; }
+  .m-track .settings-group { padding: 18px 0 0 24px; }
+  .m-track .settings-group + .settings-group { padding-top: 12px; }
+  #create-view .m-track .settings-footer { margin-top: auto; }
+  /* Round Duration (and every pill row) scrolls sideways instead of wrapping */
+  .m-track .chip-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-left: 0;
+    padding: 8px 24px 8px 1px;
+    scrollbar-width: none;
+  }
+  .m-track .chip-row::-webkit-scrollbar { display: none; }
+  .m-track .chip-row .pill { flex: none; white-space: nowrap; }
+  .m-track .lobby { display: flex; flex-direction: column; }
+  .m-track .player-list { flex: 1; }
+  body.is-guest .m-track .settings-footer { display: none; }
+
+  .m-dots {
+    --htp-ease: cubic-bezier(0.2, 0, 0, 1);
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin: 16px 0 12px;
+  }
+
+  .m-cta { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  #create-view .m-cta .lobby-footer {
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .m-count { margin: 0; font-size: 14px; line-height: 20px; color: rgba(255, 255, 255, 0.7); }
+
+  /* ---- "Match starting in..." modal (Figma MobileModal 256:204) ---- */
+  .countdown-card {
+    box-sizing: border-box;
+    width: calc(100% - 30px);
+    height: auto;
+    min-height: 326px;
+    padding: 48px 24px;
+    gap: 24px;
+  }
+  .countdown-title { font-size: 45px; line-height: 52px; }
+  .countdown-number { font-size: 72px; font-weight: 600; }
+}
+
+/* Phone: ready Start Game = white fill, dark text on the dark page (Samara 2026-12-17) */
+@media (max-width: 768px) {
+  .m-cta [data-start-game]:not(.is-disabled) {
+    background: #ffffff;
+    border-color: #ffffff !important;
+    color: #1a1a1a;
+  }
+  .m-cta [data-start-game]:not(.is-disabled):is(:hover, :focus-visible) {
+    background: #e5e7eb;
+    border-color: #e5e7eb !important;
+    color: #1a1a1a;
+  }
+}
+
+/* Phone: disabled Start Game = muted ghost outline on the dark page (Samara 2026-12-17) */
+@media (max-width: 768px) {
+  .m-cta [data-start-game].is-disabled {
+    background: transparent;
+    border: 1.5px solid rgba(255, 255, 255, 0.25) !important;
+    color: rgba(255, 255, 255, 0.45);
+  }
+}
+
+/* =====================================================================
+   MOBILE BATCH 2: ROUNDS 1-5 (Samara 2026-12-17, Figma Round01..Round05_2
+   176:2234 / 176:2262 / 176:2290 / 176:2318 / 252:1183 / 252:1390).
+   Only inside max-width 768px; results.html (no [data-timer]) untouched.
+   One card: white header (round + prompt + timer bar + player chips),
+   gray stage, white footer pinned to the bottom (thumb zone).
+   The sidebar and stage boxes use display: contents so their pieces
+   can be re-ordered without touching the HTML or script.js.
+   ===================================================================== */
+@media (max-width: 768px) {
+  .panel--round:has([data-timer]) {
+    box-sizing: border-box;
+    width: calc(100% - 40px);
+    max-width: none;
+    height: auto;
+    margin: 20px auto 24px;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .round-grid:has([data-timer]) {
+    position: relative;                     /* anchors the mode badge */
+    display: flex;
+    flex-direction: column;
+    row-gap: 0;
+  }
+  .round-grid:has([data-timer]) > .lobby,
+  .round-grid:has([data-timer]) > .stage { display: contents; }
+
+  /* order: prompt, timer, players, stage, footer */
+  .round-grid:has([data-timer]) .stage-header { order: 1; }
+  .round-grid:has([data-timer]) .timer-wrap   { order: 2; }
+  .round-grid:has([data-timer]) .player-list  { order: 3; }
+  .round-grid:has([data-timer]) .stage-body   { order: 4; }
+  .round-grid:has([data-timer]) .stage-footer { order: 5; }
+
+  /* header */
+  .round-grid:has([data-timer]) .stage-header {
+    padding: 22px 20px 8px;
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  }
+  .round-grid:has([data-timer]) .stage-header .display-medium { font-size: 32px; line-height: 40px; }
+  .round-grid:has([data-timer]) .stage-header .headline-small { margin-top: 4px; font-size: 18px; line-height: 26px; }
+  /* header term tips ("primary token", "semantic token") span the card width
+     just under the term's line, so they never leave the screen */
+  .round-grid:has([data-timer]) .stage-header { position: relative; }
+  .round-grid:has([data-timer]) .stage-header .term { position: static; }
+  .round-grid:has([data-timer]) .stage-header .term-tip {
+    top: auto;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-width: none;
+    margin-top: 34px;
+    translate: none;
+    z-index: 40;
+  }
+
+  /* compact timer: a bar that drains left-to-right, seconds underneath */
+  .round-grid:has([data-timer]) .timer-wrap {
+    padding: 8px 52px 30px;
+    border-radius: 0;
+    background: var(--color-surface);
+  }
+  .round-grid:has([data-timer]) .timer-dial {
+    position: relative;
+    width: 100%;
+    height: 12px;
+    aspect-ratio: auto;
+    border-radius: 999px;
+    background: linear-gradient(to right,
+      #1a1a1a 0 calc((1 - var(--elapsed)) * 100%),
+      #e5e7eb 0 100%);
+  }
+  .round-grid:has([data-timer]) .timer-dial::before,
+  .round-grid:has([data-timer]) .timer-dial::after { content: none; }
+  .round-grid:has([data-timer]) .timer-text,
+  .round-grid:has([data-timer]) .timer-dial.is-past-half .timer-text {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 50%;
+    translate: -50% 0;
+    color: #1a1a1a;
+    font-size: 13px;
+    line-height: 16px;
+    font-weight: 600;
+  }
+
+  /* player status: two small chips in a row */
+  .round-grid:has([data-timer]) .player-list {
+    flex: none;
+    flex-direction: row;
+    gap: 8px;
+    padding: 0 16px 16px;
+    background: var(--color-surface);
+  }
+  .round-grid:has([data-timer]) .player-user {
+    flex: 1 1 0;
+    min-width: 0;
+    gap: 8px;
+    padding: 6px 10px 6px 6px;
+  }
+  .round-grid:has([data-timer]) .player-user .title-medium { font-size: 13px; line-height: 18px; }
+  .round-grid:has([data-timer]) .player-icon { flex: none; width: 22px; height: 22px; }
+  .round-grid:has([data-timer]) .ready-badge { width: 20px; height: 20px; font-size: 11px; }
+
+  /* stage */
+  .round-grid:has([data-timer]) .stage-body {
+    flex: none;
+    min-height: 300px;
+    padding: 24px 16px;
+    overflow: visible;
+    border-top: 1px solid var(--color-border-subtle);
+  }
+
+  /* footer pinned in the thumb zone */
+  .round-grid:has([data-timer]) .stage-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    height: auto;
+    min-height: 72px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin: 0;
+    padding: 14px 16px;
+    border-top: 1px solid var(--color-border-subtle);
+    border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  }
+
+  /* mode badge (Rounds 4 + 5): small pill in the header's top-right corner */
+  .round-grid:has([data-timer]) .mode-badge,
+  .round-grid:has([data-timer]) .mode-badge--stage {
+    top: 12px;
+    right: 12px;
+    bottom: auto;
+    padding: 6px 12px;
+    font-size: 12px;
+    line-height: 16px;
+  }
+  .round-grid:has([data-timer]) .mode-badge .term-tip {
+    width: min(260px, calc(100vw - 40px));
+    max-width: calc(100vw - 40px);
+  }
+
+  /* skip link moves to the top so it never sits on the footer */
+  .skip-link { top: 4px; bottom: auto; right: 12px; }
+
+  /* Rounds 1 + 2: 2-column grid of 44px tap targets */
+  .round-grid:has([data-timer]) .adjective-grid {
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .round-grid:has([data-timer]) .adjective-grid .pill { min-height: 44px; width: 100%; }
+  .round-grid:has([data-timer]) .stage-content { width: 100%; }
+  .round-grid:has([data-timer]) .phrase-pill { max-width: 100%; }
+
+  /* Round 3: swatch grid above the Polaroid preview */
+  .round-grid:has([data-timer]) .hue-layout { flex-direction: column; align-items: center; gap: 20px; width: 100%; }
+  .round-grid:has([data-timer]) .swatch-grid { --swatch-gap: 14px; max-width: 100%; }
+  .round-grid:has([data-timer]) .hue-layout .hue-preview { width: 100%; max-width: 321px; height: auto; }
+  .round-grid:has([data-timer]) .hue-layout .hue-preview-color { height: 160px; flex: none; }
+
+  /* Round 4: pill, Polaroid, input + hint in one centered column */
+  .round-grid:has([data-timer]) .token-layout { width: 100%; align-items: center; }
+  .round-grid:has([data-timer]) .hue-preview--compact { width: 100%; max-width: 321px; height: auto; }
+  .round-grid:has([data-timer]) .hue-preview--compact .hue-preview-color { height: 150px; flex: none; }
+  .round-grid:has([data-timer]) .token-field { width: 100%; max-width: 321px; }
+  .round-grid:has([data-timer]) .token-hint { white-space: normal; min-height: 32px; }   /* room for the 2-line error: no jump */
+
+  /* Round 5: token pill, sample UI card, then the dropdown card */
+  .round-grid:has([data-timer]) .semantic-layout {
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    row-gap: 16px;
+  }
+  .round-grid:has([data-timer]) .semantic-layout .token-chip { grid-row: 1; grid-column: 1; margin: 0; }
+  .round-grid:has([data-timer]) .semantic-layout .ui-card {
+    grid-row: 2; grid-column: 1;
+    width: 200px;
+    min-height: 210px;
+  }
+  /* the live [property]-[intent] pill scrolls into view above the footer */
+  .round-grid:has([data-timer]) .semantic-preview-pill { scroll-margin-bottom: 96px; }
+  .round-grid:has([data-timer]) .semantic-layout .semantic-card {
+    grid-row: 3; grid-column: 1;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 321px;
+  }
+  .round-grid:has([data-timer]) .semantic-card .dropdown,
+  .round-grid:has([data-timer]) .semantic-card .dropdown-toggle { width: 100%; }
+  /* menus open upward so the sticky footer never covers them */
+  .round-grid:has([data-timer]) .dropdown-menu {
+    top: auto;
+    bottom: calc(100% + 6px);
+    z-index: 30;
+  }
+}
+
+/* =====================================================================
+   MOBILE BATCH 2b (Samara 2026-12-17): faithful to Figma Round01-05.
+   Full-height card, no player chips (status line in the footer
+   instead), #HEX pill on top in Rounds 3-4, phrase label inside the
+   Round 4 Polaroid, Tailwind/Carbon pill under the Round 4 input.
+   ===================================================================== */
+.m-ready { display: none; }
+
+@media (max-width: 768px) {
+  .panel--round:has([data-timer]) {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100dvh - 32px);
+    margin: 16px auto;
+  }
+  main:has(> .panel--round [data-timer]) { display: flow-root; }   /* keeps the 16px margins inside the page */
+  .round-grid:has([data-timer]) { flex: 1 1 auto; }
+  .round-grid:has([data-timer]) .stage-body { flex: 1 1 auto; }
+
+  /* header: round, prompt, timer bar - no player pills */
+  .round-grid:has([data-timer]) .player-list { display: none; }
+  .round-grid:has([data-timer]) .timer-wrap { padding-bottom: 32px; }
+
+  /* footer: Confirm + "#/# Players Ready" */
+  .round-grid:has([data-timer]) [data-round-status] { display: none; }
+  .round-grid:has([data-timer]) .m-ready {
+    display: block;
+    margin: 0;
+    color: #383838;
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 500;
+    letter-spacing: 0.2px;
+  }
+  .round-grid:has([data-timer]) .stage-footer { gap: 10px; padding: 16px; }
+
+  /* #HEX pill with swatch (Rounds 3 + 4) */
+  .round-grid:has([data-timer]) .hue-layout > .hue-preview-hex,
+  .round-grid:has([data-timer]) .token-layout > .hue-preview-hex {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    align-self: center;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 7px 20px 7px 8px;
+    border: 1.5px solid #1a1a1a;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #1a1a1a;
+    font-size: 16px;
+    line-height: 22px;
+    font-weight: 600;
+    font-variant-numeric: normal;
+  }
+  .round-grid:has([data-timer]) .hue-layout > .hue-preview-hex::before,
+  .round-grid:has([data-timer]) .token-layout > .hue-preview-hex::before {
+    content: "";
+    flex: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 3px;
+    background: var(--pill-hex, #e5e7eb);
+  }
+
+  /* Round 3: pill, grid, then the Polaroid (color only) */
+  .round-grid:has([data-timer]) .stage-body:has(.hue-layout) { align-items: flex-start; }
+  .round-grid:has([data-timer]) .hue-layout { gap: 18px; }
+  .round-grid:has([data-timer]) .hue-layout .hue-preview {
+    box-sizing: border-box;
+    padding: 12px;
+    background: #ffffff;
+  }
+  .round-grid:has([data-timer]) .hue-layout .hue-preview-color { height: 130px; }
+
+  /* Round 4: pill, Polaroid (color + phrase label), input, mode pill */
+  .round-grid:has([data-timer]) .stage-body:has(> .token-layout) {
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding-top: 20px;
+  }
+  .round-grid:has([data-timer]) .token-layout { gap: 16px; }
+  .round-grid:has([data-timer]) .hue-preview--compact {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 12px 16px;
+    background: #ffffff;
+  }
+  .round-grid:has([data-timer]) .hue-preview--compact .hue-preview-color { align-self: stretch; height: 140px; }
+  .round-grid:has([data-timer]) .hue-preview--compact .chain-pill {
+    margin: 0;
+    padding: 5px 14px;
+    border: 1px solid #909090;
+    border-radius: 4px;
+    background: #f0f0f0;
+    color: #363636;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 500;
+  }
+  .round-grid:has([data-timer]) .stage-body:has(> .token-layout) > .mode-badge {
+    position: relative;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    margin-top: 16px;
+    align-self: center;
+  }
+  /* its guide opens upward, centered, inside the screen */
+  .round-grid:has([data-timer]) .stage-body:has(> .token-layout) > .mode-badge .term-tip {
+    top: auto;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    right: auto;
+    translate: -50% 0;
+  }
+  .round-grid:has([data-timer]) .stage-body:has(> .token-layout) > .mode-badge .term-tip::before {
+    top: auto;
+    bottom: -5px;
+    left: 50%;
+    right: auto;
+    translate: -50% 0;
+  }
+}
+
+/* Round pages, phones: dark strip at the top for the status bar / notch,
+   with "Skip ->" inside it (Samara 2026-12-17) */
+@media (max-width: 768px) {
+  main:has(> .panel--round [data-timer]) {
+    padding-top: max(56px, env(safe-area-inset-top));
+    padding-bottom: 16px;
+  }
+  .panel--round:has([data-timer]) {
+    min-height: calc(100dvh - 72px);
+    margin: 0 auto;
+  }
+  body:has(.panel--round [data-timer]) .skip-link {
+    position: absolute;
+    top: max(20px, env(safe-area-inset-top) - 36px);
+    bottom: auto;
+    right: 20px;
+  }
+}
+
+/* =====================================================================
+   ROUND 5 PHONE STEPPER (Samara 2026-12-17, Figma Round05_1 / Round05_2)
+   Guide pill under the prompt; token pill hidden; one dropdown step at
+   a time with a square -> / <- button; whole round fits one screen.
+   ===================================================================== */
+.m-step-btn { display: none; }
+
+@media (max-width: 768px) {
+  .round-grid:has([data-timer]) .semantic-layout .token-chip { display: inline-flex; }   /* Samara: chip stays above the UI card */
+
+  /* guide pill: centered under "Now create a semantic token for ..." */
+  .round-grid:has([data-timer]) .stage-header > .mode-badge {
+    position: relative;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    display: inline-block;
+    margin-top: 8px;
+  }
+  .round-grid:has([data-timer]) .stage-header > .mode-badge .term-tip {
+    top: calc(100% + 8px);
+    bottom: auto;
+    left: 50%;
+    right: auto;
+    translate: -50% 0;
+    text-align: left;
+  }
+  .round-grid:has([data-timer]) .stage-header > .mode-badge .term-tip::before {
+    top: -5px;
+    bottom: auto;
+    left: 50%;
+    right: auto;
+    translate: -50% 0;
+  }
+
+  /* gray stage: UI card on top, one control row below */
+  .round-grid:has([data-timer]) .stage-body:has(.semantic-layout) {
+    align-items: flex-start;
+    padding: 20px 16px;
+  }
+  .round-grid:has([data-timer]) .semantic-layout { row-gap: 18px; }
+  .round-grid:has([data-timer]) .semantic-layout .semantic-card {
+    gap: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  .round-grid:has([data-timer]) .semantic-card[data-m-step="1"] .semantic-field:nth-child(2),
+  .round-grid:has([data-timer]) .semantic-card[data-m-step="2"] .semantic-field:nth-child(1) { display: none; }
+  .round-grid:has([data-timer]) .semantic-field {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 46px;
+    column-gap: 10px;
+    row-gap: 8px;
+    align-items: stretch;
+    margin: 0;
+  }
+  .round-grid:has([data-timer]) .semantic-field .semantic-label { grid-column: 1 / -1; }
+  .round-grid:has([data-timer]) .semantic-card .semantic-preview { margin-top: 14px; }
+
+  .round-grid:has([data-timer]) .m-step-btn {
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: #1a1a1a;
+    color: #ffffff;
+    font: 600 22px/1 var(--font-family);
+    cursor: pointer;
+    transition: background-color 0.15s cubic-bezier(0.2, 0, 0, 1), color 0.15s cubic-bezier(0.2, 0, 0, 1);
+  }
+  .round-grid:has([data-timer]) .m-step-btn:hover:not(:disabled) { background: #333333; }
+  .round-grid:has([data-timer]) .m-step-btn:disabled {
+    background: #e5e7eb;
+    color: #9ca3af;
+    cursor: not-allowed;
+  }
+}
+
+/* Round 3 phones (Samara 2026-12-17, Figma Round03): the #HEX pill is the
+   live preview, so the Polaroid below the grid is hidden; "Pick a hue for:"
+   stacks above the adjective-color pill */
+@media (max-width: 768px) {
+  .round-grid:has([data-timer]) .hue-layout .hue-preview { display: none; }
+  .round-grid:has([data-timer]) .stage-header h2:has(> .adjective-badge[data-fill="phrase"]) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+}
+
+/* Round 4 phones (Samara 2026-12-17, Figma Round04 176:2318): bigger
+   Polaroid, input flush with it, Tailwind/Carbon pill 12px under the
+   input (or under the error line when it shows) */
+@media (max-width: 768px) {
+  .round-grid:has([data-timer]) .hue-preview--compact {
+    width: 100%;
+    max-width: 310px;
+    padding: 14px 14px 16px;
+  }
+  .round-grid:has([data-timer]) .hue-preview--compact .hue-preview-color { height: 165px; }
+  .round-grid:has([data-timer]) .token-field { width: 100%; max-width: 310px; }
+  .round-grid:has([data-timer]) .token-field .token-input { box-sizing: border-box; width: 100%; max-width: 310px; }
+  .round-grid:has([data-timer]) .token-field .token-hint:empty { display: none; }
+  .round-grid:has([data-timer]) .stage-body:has(> .token-layout) > .mode-badge { margin-top: 12px; }
+}
+
+/* Phones (Samara 2026-12-17): header + timer read as one white area (no
+   seam/line between them), and Round 5 hides the live token pill + its
+   hint under the stepper (Figma Round05_1 / Round05_2) */
+@media (max-width: 768px) {
+  .round-grid:has([data-timer]) .stage-header,
+  .round-grid:has([data-timer]) .timer-wrap {
+    border: 0;
+    box-shadow: none;
+    outline: 0;
+  }
+  .round-grid:has([data-timer]) .timer-wrap { margin-top: -1px; padding-top: 9px; }   /* overlap: no sub-pixel seam */
+  .round-grid:has([data-timer]) .semantic-card .semantic-preview { display: none; }
+}
+
+/* Round 5 phones (Samara 2026-12-17): guide pill centered under the
+   stepper row, 12px below it, same spot as Round 4; guide opens upward */
+@media (max-width: 768px) {
+  .round-grid:has([data-timer]) .stage-body:has(> .semantic-layout) {
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+  }
+  .round-grid:has([data-timer]) .stage-body:has(> .semantic-layout) > .mode-badge {
+    position: relative;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    margin-top: 12px;
+    align-self: center;
+  }
+  .round-grid:has([data-timer]) .stage-body:has(> .semantic-layout) > .mode-badge .term-tip {
+    top: auto;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    right: auto;
+    translate: -50% 0;
+  }
+  .round-grid:has([data-timer]) .stage-body:has(> .semantic-layout) > .mode-badge .term-tip::before {
+    top: auto;
+    bottom: -5px;
+    left: 50%;
+    right: auto;
+    translate: -50% 0;
+  }
+}
+
+/* R4 + R5 guide pill on phones (Samara 2026-12-17): normal flow inside the
+   gray stage, never over the sticky Confirm footer, 44px touch target.
+   position: relative (not static) only so its tooltip stays anchored to it;
+   with top/left/right/bottom auto it sits in normal flow exactly like static. */
+@media (max-width: 768px) {
+  .round-grid:has([data-timer]) .stage-body:has(> .token-layout) > .mode-badge,
+  .round-grid:has([data-timer]) .stage-body:has(> .semantic-layout) > .mode-badge {
+    position: relative;
+    inset: auto;
+    flex: none;
+    align-self: center;
+    margin: 12px auto 16px;
+    min-height: 44px;
+    min-width: 88px;
+    padding: 10px 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+  }
+}
+
+/* Guide pill, phones (Samara 2026-12-17): plain descendant selector so it
+   always wins over the desktop absolute corner (bottom 17px) on R4 + R5. */
+@media (max-width: 768px) {
+  .round-grid:has([data-timer]) .stage-body .mode-badge,
+  .round-grid:has([data-timer]) .mode-badge.mode-badge--stage {
+    position: relative !important;
+    inset: auto !important;
+    order: 99;
+    flex: none;
+    align-self: center;
+    margin: 12px auto 16px !important;
+    min-height: 44px;
+    min-width: 88px;
+    padding: 10px 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+  }
+}
+
+/* =====================================================================
+   MOBILE BATCH 3: RESULTS (Samara 2026-12-17, Figma Results 256:669)
+   Phones only. Same safe-area shell as the rounds: white header, gray
+   stage that shows ONE chain at a time (script.js sets data-m-chain on
+   [data-reveal] and runs the upward elevator A -> B), white footer.
+   ===================================================================== */
+@media (max-width: 768px) {
+  main:has(> .panel--round [data-reveal]) {
+    padding-top: max(56px, env(safe-area-inset-top));
+    padding-bottom: 16px;
+  }
+  .panel--round:has([data-reveal]) {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    width: calc(100% - 40px);
+    max-width: none;
+    height: auto;
+    min-height: calc(100dvh - 72px);
+    margin: 0 auto;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .round-grid:has([data-reveal]) {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    row-gap: 0;
+  }
+  .round-grid:has([data-reveal]) > .lobby--results { display: none; }   /* Figma: no player list */
+  .round-grid:has([data-reveal]) > .stage {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    overflow: clip;
+  }
+
+  /* header */
+  [data-reveal] > .stage-header {
+    padding: 24px 20px 20px;
+    text-align: center;
+    background: var(--color-surface);
+  }
+  [data-reveal] > .stage-header .display-medium { font-size: 32px; line-height: 40px; }
+  [data-reveal] > .stage-header .headline-small { margin-top: 4px; font-size: 18px; line-height: 26px; }
+
+  /* gray stage: one chain, centered, clipped so cards glide in/out */
+  [data-reveal] > .stage-body.reveal {
+    flex: 1 1 auto;
+    min-height: 340px;
+    padding: 0;
+    overflow: hidden;
+    border-top: 1px solid var(--color-border-subtle);
+  }
+  [data-reveal] .reveal-stage {
+    flex-direction: column;
+    gap: 0;
+    padding: 20px 16px;
+    transition: opacity 0.3s cubic-bezier(0.2, 0, 0, 1), transform 0.3s cubic-bezier(0.2, 0, 0, 1);
+  }
+  [data-reveal] .reveal-stage.no-transition { transition: none; }
+  [data-reveal][data-m-chain="A"] .reveal-col[data-chain-col="B"],
+  [data-reveal][data-m-chain="B"] .reveal-col[data-chain-col="A"] { display: none; }
+  [data-reveal][data-m-chain] .reveal-stage.is-active .reveal-col { animation-delay: 0s; }
+
+  [data-reveal] .reveal-col { width: 100%; gap: 16px; }
+  [data-reveal] .reveal-col .chain-label {
+    min-height: 0;
+    margin: 0 0 -8px;                       /* 8px to the pill under it */
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-align: center;
+  }
+  [data-reveal] .reveal-col .chain-label + * { margin-top: 0; }
+
+  /* stage 1: phrase pill + big Polaroid */
+  [data-reveal] .chain-pill { font-size: 16px; }
+  [data-reveal] .reveal-polaroid.hue-preview--compact { width: 100%; max-width: 280px; height: auto; }
+  [data-reveal] .reveal-polaroid.hue-preview--compact .hue-preview-color { height: 150px; flex: none; }
+
+  /* stage 2: vertical token chain */
+  [data-reveal] .chain-step { padding-block: 10px; font-size: 18px; }
+  [data-reveal] .chain-line { height: 32px; margin-block: 6px; }
+
+  /* stage 3: semantic pill + Completed! card */
+  [data-reveal] .ui-card--static { width: 220px; }
+
+  /* footer: three 44px buttons in one row, pinned to the bottom */
+  [data-reveal] > .stage-footer.reveal-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: auto;
+    min-height: 76px;
+    margin: 0;
+    padding: 16px 12px;
+    border-top: 1px solid var(--color-border-subtle);
+    background: var(--color-surface);
+  }
+  [data-reveal] .reveal-actions .pill {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 44px;
+    padding: 10px 8px;
+    font-size: 14px;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+  }
+}
+
+/* Results phones, short screens (e.g. 375x667): shrink the art so each
+   chain step still fits between the header and the pinned footer */
+@media (max-width: 768px) and (max-height: 760px) {
+  [data-reveal] .reveal-stage { padding: 12px 16px; }
+  [data-reveal] .reveal-col { gap: 12px; }
+  [data-reveal] .reveal-polaroid.hue-preview--compact { max-width: 240px; }
+  [data-reveal] .reveal-polaroid.hue-preview--compact .hue-preview-color { height: clamp(80px, 100dvh - 560px, 150px); }
+  [data-reveal] .chain-line { height: 22px; margin-block: 4px; }
+  [data-reveal] .ui-card--static { width: clamp(190px, 100dvh - 460px, 220px); }
+}
