@@ -1486,6 +1486,15 @@ function varbatimInit() {
       if (e.key === "ArrowRight") { e.preventDefault(); go(current + 1); }
       if (e.key === "ArrowLeft") { e.preventDefault(); go(current - 1); }
     });
+    // Left / right anywhere on the Home view (not while typing) also turns it
+    document.addEventListener("keydown", (e) => {
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      if (!htp.offsetParent || htp.contains(e.target)) return;      // hidden, or handled above
+      if (e.target.closest && e.target.closest("input, textarea, select, [contenteditable], [data-single-select], .dropdown")) return;
+      e.preventDefault();
+      go(current + (e.key === "ArrowRight" ? 1 : -1));
+    });
     render();
   }
 
@@ -1563,6 +1572,19 @@ function varbatimInit() {
     };
 
     mDots.forEach((d, i) => d.addEventListener("click", () => setSlide(i)));
+    // Keyboard: left / right on the dots or the card switches the slide
+    mSlider.setAttribute("aria-label", "Game Settings and Lobby cards");
+    mSlider.tabIndex = 0;
+    const mArrow = (e) => {
+      if (e.defaultPrevented || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
+      if (e.target.closest("input, textarea, [data-single-select]")) return;
+      e.preventDefault();
+      const to = e.key === "ArrowRight" ? 1 : 0;
+      setSlide(to);
+      if (mDots.includes(e.target)) mDots[to].focus();
+    };
+    mDots.forEach((d) => d.addEventListener("keydown", mArrow));
+    mSlider.addEventListener("keydown", mArrow);
 
     // Horizontal swipe on the card (ignores mostly-vertical drags)
     let sx = 0, sy = 0, tracking = false;
@@ -1686,8 +1708,9 @@ function varbatimInit() {
       f2.append(back);
       const setStep = (n) => { semCard.dataset.mStep = String(n); };
       const syncNext = () => { next.disabled = !dd1.classList.contains("has-value"); };
-      next.addEventListener("click", () => { if (!next.disabled) setStep(2); });
-      back.addEventListener("click", () => setStep(1));
+      const focusStep = (f) => { const t = f.querySelector("[data-dropdown-toggle]"); if (t) t.focus(); };
+      next.addEventListener("click", () => { if (!next.disabled) { setStep(2); focusStep(f2); } });
+      back.addEventListener("click", () => { setStep(1); focusStep(f1); });
       new MutationObserver(syncNext).observe(dd1, { attributes: true, attributeFilter: ["class"] });
       setStep(1);
       syncNext();
@@ -1713,6 +1736,168 @@ function varbatimInit() {
       if (phone.matches) apply(true);
     }
   }
+
+  /* ---------- Keyboard + accessibility (Samara 2026-12-17) ----------
+     Same controls on desktop and phones. Nothing here changes how a
+     screen looks; focus rings only show for keyboard focus.          */
+  const isTyping = (el) => !!(el && el.closest && el.closest("input, textarea, select, [contenteditable]"));
+  const visible = (el) => el.offsetParent !== null || getComputedStyle(el).position === "fixed";
+
+  // Option grids (Rounds 1-3 + lobby settings): one Tab stop per group,
+  // arrows move focus (2D by on-screen rows), Enter / Space picks.
+  const usable = (group) => [...group.querySelectorAll(".pill")].filter((p) =>
+    !p.disabled && !p.classList.contains("is-disabled") && !p.classList.contains("is-taken") && visible(p));
+  const setTabStop = (group, keep) => {
+    const items = usable(group);
+    const stop = (keep && items.includes(keep)) ? keep
+      : items.find((p) => p.classList.contains("is-selected")) || items[0];
+    group.querySelectorAll(".pill").forEach((p) => { p.tabIndex = p === stop ? 0 : -1; });
+  };
+  document.querySelectorAll("[data-single-select]").forEach((group) => {
+    setTabStop(group);
+    group.addEventListener("focusin", (e) => { if (e.target.classList.contains("pill")) setTabStop(group, e.target); });
+    group.addEventListener("click", () => setTabStop(group, document.activeElement));
+    // Pills can turn "Taken" / locked later: keep a usable Tab stop
+    new MutationObserver(() => {
+      if (!group.contains(document.activeElement)) setTabStop(group);
+    }).observe(group, { subtree: true, attributes: true, attributeFilter: ["class", "disabled"] });
+
+    group.addEventListener("keydown", (e) => {
+      const keys = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"];
+      if (!keys.includes(e.key) || e.altKey || e.ctrlKey || e.metaKey) return;
+      const items = usable(group);
+      const from = items.indexOf(document.activeElement);
+      if (from < 0) return;
+      e.preventDefault();
+      let to = from;
+      if (e.key === "Home") to = 0;
+      else if (e.key === "End") to = items.length - 1;
+      else if (e.key === "ArrowRight") to = (from + 1) % items.length;
+      else if (e.key === "ArrowLeft") to = (from - 1 + items.length) % items.length;
+      else {
+        // Up / down: nearest pill in the row above / below (5-col grid = +-5)
+        const r = items[from].getBoundingClientRect();
+        const cx = r.left + r.width / 2;
+        const down = e.key === "ArrowDown";
+        let best = null, bestRow = Infinity, bestDx = Infinity;
+        items.forEach((p, i) => {
+          const q = p.getBoundingClientRect();
+          const dy = down ? q.top - r.bottom : r.top - q.bottom;
+          if (dy < -2) return;                                  // not in that direction
+          const row = Math.round(dy), dx = Math.abs(q.left + q.width / 2 - cx);
+          if (row < bestRow - 2 || (Math.abs(row - bestRow) <= 2 && dx < bestDx)) { best = i; bestRow = row; bestDx = dx; }
+        });
+        if (best === null) to = (from + (down ? 1 : -1) + items.length) % items.length;   // one row: step
+        else to = best;
+      }
+      items[to].focus();
+    });
+  });
+
+  // Guide pill (Tailwind / Carbon): Enter / Space toggles the scale tip, Escape closes it
+  document.querySelectorAll("[data-mode-badge].has-tip").forEach((badge) => {
+    badge.setAttribute("role", "button");
+    const sync = () => badge.setAttribute("aria-expanded", String(!badge.classList.contains("is-tip-closed")));
+    badge.addEventListener("focus", () => { badge.classList.remove("is-tip-closed"); sync(); });
+    badge.addEventListener("mouseenter", () => { badge.classList.remove("is-tip-closed"); sync(); });
+    badge.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        e.stopPropagation();                                    // not "Confirm"
+        badge.classList.toggle("is-tip-closed");
+        sync();
+      } else if (e.key === "Escape") {
+        badge.classList.add("is-tip-closed");
+        sync();
+      }
+    });
+    sync();
+  });
+
+  // Round 5: every paintable part of the sample card is a keyboard button
+  const REGION_NAMES = { Card_Background: "card background", Icon_Fill: "icon circle", Icon: "check mark", Text_bg: "label background", Text: "label text" };
+  document.querySelectorAll("[data-ui-card]").forEach((card) => {
+    const regions = [card, ...card.querySelectorAll("[data-region]")];
+    regions.forEach((el) => {
+      el.setAttribute("tabindex", "0");
+      el.setAttribute("role", "button");
+      el.setAttribute("aria-label", "Color the " + (REGION_NAMES[el.dataset.region] || el.dataset.region));
+      if (el.tagName.toLowerCase() === "svg") el.removeAttribute("aria-hidden");
+    });
+    card.addEventListener("keydown", (e) => {
+      const i = regions.indexOf(e.target);
+      if (i < 0) return;
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        e.stopPropagation();
+        // Same path as a click on that part (innermost region wins)
+        e.target.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        regions[(i + (e.key === "ArrowDown" ? 1 : regions.length - 1)) % regions.length].focus();
+      }
+    });
+  });
+
+  // Dropdowns: ArrowDown / ArrowUp on a closed toggle opens its menu
+  document.querySelectorAll("[data-dropdown]").forEach((dd) => {
+    const toggle = dd.querySelector("[data-dropdown-toggle]");
+    if (!toggle) return;
+    toggle.addEventListener("keydown", (e) => {
+      if ((e.key === "ArrowDown" || e.key === "ArrowUp") && !dd.classList.contains("is-open")) {
+        e.preventDefault();
+        e.stopPropagation();                                    // the menu's own arrow handler skips this press
+        toggle.click();
+      }
+    });
+    // Tabbing out of an open menu closes it
+    dd.addEventListener("focusout", (e) => {
+      if (dd.classList.contains("is-open") && e.relatedTarget && !dd.contains(e.relatedTarget)) {
+        closeDropdowns();
+      }
+    });
+  });
+
+  // Links styled as buttons (Results footer, Start Game): Space activates too
+  document.querySelectorAll("a.pill").forEach((a) => {
+    a.addEventListener("keydown", (e) => {
+      if (e.key !== " ") return;
+      e.preventDefault();
+      if (a.getAttribute("aria-disabled") !== "true") a.click();
+    });
+  });
+
+  // Round 4: start typing right away on desktop
+  const tokenInput = document.querySelector("[data-token-input]");
+  if (tokenInput && window.innerWidth > 768 && !tokenInput.readOnly) tokenInput.focus({ preventScroll: true });
+
+  // Rounds: Enter anywhere confirms (or moves Round 5's phone stepper on)
+  const roundScope = document.querySelector("[data-timer]") && document.querySelector("[data-confirm-scope]");
+  if (roundScope) {
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.repeat) return;
+      if (document.querySelector(".dropdown.is-open")) return;
+      const t = e.target;
+      if (isTyping(t)) return;                                   // inputs handle their own Enter
+      const pill = t.closest && t.closest("[data-single-select] .pill");
+      // Enter on an unpicked pill picks it (native click); on the picked one it confirms
+      if (pill && !pill.classList.contains("is-selected")) return;
+      if (!pill && t.closest && t.closest("button, a, [role='button'], summary")) return;
+      const semCard = roundScope.querySelector(".semantic-card");
+      const stepNext = semCard && semCard.dataset.mStep === "1" && semCard.querySelector(".m-step-btn");
+      if (stepNext && visible(stepNext) && !stepNext.disabled) {
+        e.preventDefault();
+        stepNext.click();
+        return;
+      }
+      const { button } = confirmParts(roundScope);
+      if (button && !button.disabled && !button.classList.contains("is-done")) {
+        e.preventDefault();
+        button.click();
+      }
+    });
+  }
+
 }
 if (document.body && document.querySelector("main")) varbatimInit();
 else document.addEventListener("DOMContentLoaded", varbatimInit);

@@ -9,64 +9,71 @@ html, body { background-color: #1C1D21; }
 
 
 :root {
-  /* Colors */
-  --color-bg: #1c1d21;                     /* charcoal from the first paint (was purple #46008b) */
-  --color-panel-create: #d5b0f9;           /* light lavender CreateGame_Modal */
-  --color-panel-join: #d5b0f9;             /* join panel matches the new lavender */
+  /* ---------- Primitives (Figma "primitives (tailwind)") ---------- */
+  --white: #ffffff;
+  --neutral-50: #f3f4f6;
+  --neutral-100: #eef0f3;
+  --neutral-200: #e5e7eb;
+  --neutral-300: #d1d5db;
+  --neutral-400: #9ca3af;
+  --neutral-500: #909090;
+  --neutral-600: #383838;
+  --neutral-700: #363941;
+  --neutral-800: #2d2f36;
+  --neutral-900: #1c1d21;
+  --neutral-950: #1a1a1a;
+  --player-red: #c10d0d;
+  --player-blue: #2a6fee;
+  --player-yellow: #ee9c2a;
+  --status-error: #b3261e;
 
-  /* Background pattern tile (87 x 92px, from the Figma frame):
-     a white "+" sparkle at 30% opacity, joined by faint dotted
-     grid lines. Inline SVG, so it stays crisp at any zoom/DPI.  */
-  --bg-pattern: none;                      /* the neutral theme below sets the faint + pattern */
-  --color-surface: #ffffff;
-  --color-surface-60: rgba(255, 255, 255, 0.6);
-  --color-surface-70: rgba(255, 255, 255, 0.7);
-  --color-surface-80: rgba(255, 255, 255, 0.8);
-  --color-text: #000000;
-  --color-text-inverse: #ffffff;
-  --color-text-muted: rgba(0, 0, 0, 0.6);  /* unselected option */
-  --color-text-locked: rgba(0, 0, 0, 0.45);/* locked button */
-  --color-input-text: #323232;
-  --color-input-placeholder: #c3c3c3;
-  --color-input-focus: #002d46;
-  --color-media-placeholder: #e378bf;      /* How to Play image area */
-  --color-player-red: #c10d0d;
-  --color-player-blue: #2a6fee;
-  --color-player-yellow: #ee9c2a;
-  --color-timer-base: #6a1fc2;             /* timer pie: time left */
-  --color-timer-wedge: #d5b0f9;            /* timer pie: time used (lavender) */
-  --color-taken: #4a359e;                  /* "Taken" badge */
-  --color-taken-tint: #ebe6f8;             /* card taken by another player */
-  --color-hex-badge-bg: #f0f0f0;           /* Round 3 #Hexcode badge (Figma 91:557) */
-  --color-hex-badge-border: #909090;
-  --color-hex-badge-text: #363636;
-  --color-preview-empty: #e6e6e6;          /* neutral placeholder before a pick */
-  --color-hex-muted: rgba(0, 0, 0, 0.35);  /* "#------", same grey as the Round 2 blank */
+  /* ---------- Semantic (Figma "semantic", aliased 1:1) ---------- */
+  --bg-canvas: var(--neutral-900);         /* outer viewport */
+  --bg-frame: var(--neutral-100);          /* panel around the two columns */
+  --bg-stage: var(--neutral-50);           /* main stage + sidebar areas */
+  --surface-card: var(--white);
+  --surface-subtle: var(--neutral-50);
+  --surface-placeholder: var(--neutral-200);   /* empty preview before a pick */
+  --text-primary: var(--neutral-950);
+  --text-secondary: var(--neutral-600);    /* Round 5 sample card text + icon */
+  --text-muted: rgba(26, 26, 26, 0.6);     /* neutral-950 at 60% */
+  --text-disabled: var(--neutral-400);
+  --text-placeholder: var(--neutral-300);
+  --text-inverse: var(--white);
+  --text-error: var(--status-error);
+  --border-subtle: var(--neutral-200);     /* hairline borders on white */
+  --border-active: var(--neutral-950);     /* strokes, selected, focus rings */
+  --border-disabled: var(--neutral-300);
+  --border-badge: var(--neutral-500);      /* Round 3 #Hexcode badge stroke */
+  --action-primary-bg: var(--neutral-950);
+  --action-primary-hover: var(--neutral-600);
+
+  /* Motion + sizes */
   --ease-snappy: cubic-bezier(0.2, 0, 0, 1);
   --swatch-size: 40px;                     /* Color_Hue 40 x 40, 20px apart */
   --swatch-gap: 20px;
-  --color-timer-ink-dark: #282828;         /* timer digits once the dial is mostly lavender */
-  --color-heading: #212121;                /* Round Counter text */
-  --color-mode-badge: #643792;             /* Token_System pill (Figma 117:965) */
-  --color-error: #b3261e;                  /* M3 error: invalid token */
-  --color-tooltip-bg: #212121;             /* "primary token" tooltip */
-  --color-ui-grey: #d9d9d9;                /* Round 5 sample card fills (Figma 113:912) */
-  --color-ui-ink: #383838;                 /* Round 5 sample card text + icon */
-  --color-dropdown-disabled: #f6f6f6;      /* Carbon_Role Disabled (Figma 113:879) */
-  --color-dropdown-disabled-text: rgba(33, 33, 33, 0.65);
-  --color-chip-swatch: #939393;            /* token chip swatch before a color loads */
-  --radius-card: 7px;                      /* Card_Background */
-  --color-row-hover: #f2f2f2;              /* dropdown option hover / selected row */
 
   /* Radii */
   --radius-sm: 4px;
+  --radius-card: 7px;                      /* Card_Background */
   --radius-pill: 999px;
-
-  /* Effects */
-  --shadow-card: -3px 4px 6.3px rgba(0, 0, 0, 0.13);
 
   /* Type (Material type scale, Spline Sans) */
   --font-family: "Spline Sans", system-ui, sans-serif;
+
+  /* Type Scale (Figma text styles; used by .display-large ... .label-medium) */
+  --font-size-display-lg: 57px;   --line-height-display-lg: 64px;    /* Display Large */
+  --font-size-display-md: 45px;   --line-height-display-md: 52px;    /* Display Medium */
+  --font-size-headline-md: 28px;  --line-height-headline-md: 36px;   /* Headline Medium */
+  --font-size-headline-sm: 24px;  --line-height-headline-sm: 32px;   /* Headline Small */
+  --font-size-title-lg: 22px;     --line-height-title-lg: 28px;      /* Title Large */
+  --font-size-title-md: 16px;     --line-height-title-md: 24px;      /* Title Medium */
+  --font-size-body-lg: 16px;      --line-height-body-lg: 24px;       /* Body Large */
+  --font-size-label-lg: 14px;     --line-height-label-lg: 20px;      /* Label Large */
+  --font-size-label-md: 12px;     --line-height-label-md: 16px;      /* Label Medium */
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
 }
 
 /* ---------- Base ---------- */
@@ -77,33 +84,33 @@ html, body { background-color: #1C1D21; }
 body {
   margin: 0;
   min-height: 100vh;
-  background-color: var(--color-bg);
-  background-image: var(--bg-pattern);
+  background-color: var(--bg-canvas);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='87' height='92' viewBox='0 0 87 92'%3E%3Cpath fill='%23fff' fill-opacity='.08' d='M36 44h7v1h-7zM39 41h1v3h-1zM39 45h1v3h-1z'/%3E%3C/svg%3E");
   background-repeat: repeat;
   background-position: 0 0;
-  color: var(--color-text);
+  color: var(--text-primary);
   font-family: var(--font-family);
   -webkit-font-smoothing: antialiased;
 }
 
 [hidden] { display: none !important; }
 
-/* ---------- Type scale ---------- */
-.display-large  { font-size: 57px; line-height: 64px; font-weight: 600; letter-spacing: -0.25px; margin: 0; }
-.display-medium { font-size: 45px; line-height: 52px; font-weight: 600; margin: 0; }
-.headline-medium{ font-size: 28px; line-height: 36px; font-weight: 500; margin: 0; }
-.headline-small { font-size: 24px; line-height: 32px; font-weight: 500; margin: 0; }
-.title-large    { font-size: 22px; line-height: 28px; font-weight: 400; margin: 0; }
-.title-medium   { font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: 0.15px; margin: 0; }
-.body-large     { font-size: 16px; line-height: 24px; font-weight: 400; letter-spacing: 0.5px; margin: 0; }
-.label-large    { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: 0.1px; }
-.label-medium   { font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.5px; }
+/* ---------- Type scale (values live in :root "Type Scale") ---------- */
+.display-large  { font-size: var(--font-size-display-lg);  line-height: var(--line-height-display-lg);  font-weight: var(--font-weight-semibold); letter-spacing: -0.25px; margin: 0; }
+.display-medium { font-size: var(--font-size-display-md);  line-height: var(--line-height-display-md);  font-weight: var(--font-weight-semibold); margin: 0; }
+.headline-medium{ font-size: var(--font-size-headline-md); line-height: var(--line-height-headline-md); font-weight: var(--font-weight-medium); margin: 0; }
+.headline-small { font-size: var(--font-size-headline-sm); line-height: var(--line-height-headline-sm); font-weight: var(--font-weight-medium); margin: 0; }
+.title-large    { font-size: var(--font-size-title-lg);    line-height: var(--line-height-title-lg);    font-weight: var(--font-weight-regular); margin: 0; }
+.title-medium   { font-size: var(--font-size-title-md);    line-height: var(--line-height-title-md);    font-weight: var(--font-weight-medium); letter-spacing: 0.15px; margin: 0; }
+.body-large     { font-size: var(--font-size-body-lg);     line-height: var(--line-height-body-lg);     font-weight: var(--font-weight-regular); letter-spacing: 0.5px; margin: 0; }
+.label-large    { font-size: var(--font-size-label-lg);    line-height: var(--line-height-label-lg);    font-weight: var(--font-weight-medium); letter-spacing: 0.1px; }
+.label-medium   { font-size: var(--font-size-label-md);    line-height: var(--line-height-label-md);    font-weight: var(--font-weight-medium); letter-spacing: 0.5px; }
 
 /* ---------- Page header ---------- */
 .site-header {
   padding-top: 47px;
   text-align: center;
-  color: var(--color-text-inverse);
+  color: var(--text-inverse);
 }
 .site-header .headline-small { margin-top: 10px; }
 
@@ -117,16 +124,11 @@ body {
   padding: 0;
   border: 0;
   border-radius: var(--radius-pill);
-  background: var(--color-surface);
-  color: var(--color-text);
+  background: var(--surface-card);
+  color: var(--text-primary);
   font: 500 14px/20px var(--font-family);
   letter-spacing: 0.1px;
   cursor: pointer;
-}
-.help-button {
-  position: fixed;
-  top: 24px;
-  right: 24px;
 }
 
 /* ---------- Tabs (Create game / Join game buttons) ---------- */
@@ -141,8 +143,8 @@ body {
   padding: 11px 23px;                           /* 12px 24px minus the 1px border */
   border: 1px solid transparent;
   border-radius: var(--radius-pill);
-  background: var(--color-surface);             /* Option_boolean: solid white */
-  color: var(--color-text);
+  background: var(--surface-card);             /* Option_boolean: solid white */
+  color: var(--text-primary);
   font: 500 14px/20px var(--font-family);
   letter-spacing: 0.1px;
   text-decoration: none;
@@ -155,7 +157,7 @@ body {
 /* Current page / open view: bolder 2px stroke, like a selected pill */
 .tab[aria-current="page"],
 .tab[aria-pressed="true"] {
-  border: 2px solid var(--color-text);
+  border: 2px solid var(--border-active);
   padding: 10px 22px;                           /* keeps the size steady */
 }
 
@@ -166,8 +168,8 @@ body {
   border-radius: var(--radius-sm);
   padding: 33px 40px 14px;
 }
-.panel--create { background: var(--color-panel-create); padding-bottom: 33px; }
-.panel--join   { background: var(--color-panel-join); padding-bottom: 40px; }
+.panel--create { background: var(--bg-frame); padding-bottom: 33px; }
+.panel--join   { background: var(--bg-frame); padding-bottom: 40px; }
 
 .panel-grid {
   display: grid;
@@ -196,15 +198,15 @@ body {
   padding: 12px 16px;
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  color: var(--color-input-text);
+  background: var(--surface-card);
+  color: var(--text-secondary);
   font: 500 1rem/24px var(--font-family);      /* 16px, same as title-medium */
   letter-spacing: 0.15px;
 }
-.text-input::placeholder { color: var(--color-input-placeholder); }
+.text-input::placeholder { color: var(--text-placeholder); }
 .text-input:focus,
 .text-input:not(:placeholder-shown) {
-  border-color: var(--color-input-focus);
+  border-color: var(--border-active);
   outline: none;
 }
 
@@ -220,9 +222,9 @@ body {
   flex: none;
   width: 121px;
   padding: 12px 16px;
-  border: 1px solid var(--color-text);
+  border: 1px solid var(--border-active);
   border-radius: var(--radius-sm);
-  background: var(--color-surface);
+  background: var(--surface-card);
   color: #232323;
   font-family: var(--font-family);
   white-space: nowrap;
@@ -242,7 +244,7 @@ body {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  background: var(--color-surface-60);
+  background: var(--surface-subtle);
   border-radius: var(--radius-sm);
   overflow: hidden;
 }
@@ -266,12 +268,12 @@ fieldset.settings-group { border: 0; margin: 0; min-width: 0; }
   justify-content: center;
   margin-top: auto;                    /* pinned to the bottom */
   padding: 14px 0 13px;
-  background: var(--color-surface);
+  background: var(--surface-card);
 }
 .settings-footer {
   margin-top: 16px;
   padding: 14px 0 13px;
-  background: var(--color-surface);
+  background: var(--surface-card);
 }
 
 /* ---------- Option pill (Option_boolean) ---------- */
@@ -282,8 +284,8 @@ fieldset.settings-group { border: 0; margin: 0; min-width: 0; }
   padding: 8px 24px;
   border: 1px solid transparent;
   border-radius: var(--radius-pill);
-  background: var(--color-surface-60);         /* Selected=False */
-  color: var(--color-text-muted);
+  background: var(--surface-subtle);         /* Selected=False */
+  color: var(--text-muted);
   font: 500 14px/20px var(--font-family);
   letter-spacing: 0.1px;
   text-decoration: none;
@@ -291,9 +293,9 @@ fieldset.settings-group { border: 0; margin: 0; min-width: 0; }
 }
 .pill.is-selected,                              /* Selected=True */
 .pill--action {
-  background: var(--color-surface);
-  border-color: var(--color-text);
-  color: var(--color-text);
+  background: var(--surface-card);
+  border-color: var(--border-active);
+  color: var(--text-primary);
 }
 
 /* Flat hover: stroke change only, no shadow or movement */
@@ -309,7 +311,7 @@ fieldset.settings-group { border: 0; margin: 0; min-width: 0; }
   border-color: rgba(0, 0, 0, 0.35);
 }
 .pill--action:hover:not(:disabled):not(.is-disabled) {
-  border-color: var(--color-text);
+  border-color: var(--border-active);
 }
 
 /* Unselected options once the choices are confirmed */
@@ -317,16 +319,16 @@ fieldset.settings-group { border: 0; margin: 0; min-width: 0; }
   border: none;
   padding: 9px 25px;                   /* same size as the 1px-border pill */
   opacity: 0.4;
-  color: var(--color-text-locked);
+  color: var(--text-muted);
   pointer-events: none;
 }
 
 /* Round pages: "Choice Confirmed" saved state (filled, not greyed) */
 .pill--action.is-done:disabled {
   opacity: 1;
-  background: var(--color-text);
-  border-color: var(--color-text);
-  color: var(--color-surface);
+  background: var(--action-primary-bg);
+  border-color: var(--border-active);
+  color: var(--text-inverse);
 }
 
 /* Confirm button before anything has changed */
@@ -341,7 +343,7 @@ fieldset.settings-group { border: 0; margin: 0; min-width: 0; }
 
 /* ---------- Lobby ---------- */
 .lobby-header {
-  background: var(--color-surface);
+  background: var(--surface-card);
   border-radius: var(--radius-sm) var(--radius-sm) 0 0;
   padding: 16px;
   text-align: center;
@@ -351,7 +353,7 @@ fieldset.settings-group { border: 0; margin: 0; min-width: 0; }
   margin-top: 6px;
   width: 128px;
   padding: 10px;
-  border: 1px solid var(--color-text);
+  border: 1px solid var(--border-active);
   border-radius: 99px;
   background: transparent;
   cursor: pointer;
@@ -367,7 +369,7 @@ fieldset.settings-group { border: 0; margin: 0; min-width: 0; }
   flex-direction: column;
   align-items: stretch;
   gap: 16px;                           /* Frame 44 */
-  background: var(--color-surface-70);
+  background: var(--surface-subtle);
 }
 .lobby {
   border-radius: var(--radius-sm);
@@ -380,8 +382,8 @@ fieldset.settings-group { border: 0; margin: 0; min-width: 0; }
   align-items: center;
   gap: 18px;
   padding: 16px;
-  background: var(--color-surface);
-  border: 1px solid var(--color-text); /* Player_User2 pill */
+  background: var(--surface-card);
+  border: 1px solid var(--border-active); /* Player_User2 pill */
   border-radius: 99px;
   white-space: nowrap;
   overflow: hidden;
@@ -399,9 +401,9 @@ fieldset.settings-group { border: 0; margin: 0; min-width: 0; }
   flex: none;
   border-radius: 99px;
 }
-.player-icon--red    { background: var(--color-player-red); }
-.player-icon--blue   { background: var(--color-player-blue); }
-.player-icon--yellow { background: var(--color-player-yellow); }
+.player-icon--red    { background: var(--player-red); }
+.player-icon--blue   { background: var(--player-blue); }
+.player-icon--yellow { background: var(--player-yellow); }
 
 /* ---------- Join view ---------- */
 .join-form {
@@ -415,36 +417,7 @@ fieldset.settings-group { border: 0; margin: 0; min-width: 0; }
   margin-top: 32px;
 }
 
-/* ---------- How to Play dialog ---------- */
-.modal {
-  width: min(767px, calc(100% - 48px));
-  padding: 32px 30px 33px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  color: var(--color-text);
-}
-.modal::backdrop { background: rgba(0, 0, 0, 0.4); }
-.modal-close {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  border: 1px solid var(--color-text);
-}
-.modal h2,
 .card-how-to h2 { text-align: center; }
-.modal-media {
-  height: 428px;
-  margin-top: 16px;
-  background: var(--color-media-placeholder);
-}
-.modal ol,
-.card-how-to ol {
-  margin: 30px 0 0;
-  padding-left: 0;
-  list-style-position: inside;
-  text-align: center;
-}
 
 /* ---------- How to Play card (index) ---------- */
 .card-how-to {
@@ -452,7 +425,7 @@ fieldset.settings-group { border: 0; margin: 0; min-width: 0; }
   margin: 30px auto 48px;
   padding: 32px 30px 33px;
   border-radius: var(--radius-sm);
-  background: var(--color-surface);
+  background: var(--surface-card);
 }
 
 /* ---------- Round pages (round-1 … round-5) ----------
@@ -487,14 +460,10 @@ fieldset.settings-group { border: 0; margin: 0; min-width: 0; }
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: conic-gradient(
-    var(--color-timer-base) 0turn calc((1 - var(--elapsed)) * 1turn),
-    var(--color-timer-wedge) 0 1turn
-  );
   transition: --elapsed 1s linear;
 }
 .timer-text {
-  color: var(--color-surface);
+  color: var(--text-inverse);
   font-size: 56px;
   line-height: 1;
   font-weight: 700;
@@ -503,7 +472,7 @@ fieldset.settings-group { border: 0; margin: 0; min-width: 0; }
   transition: color 0.3s;
 }
 /* Once most of the dial is lavender, switch to dark digits for contrast */
-.timer-dial.is-past-half .timer-text { color: var(--color-timer-ink-dark); }
+.timer-dial.is-past-half .timer-text { color: var(--text-secondary); }
 
 /* Ready badge on player cards + footer status (simulated lock-in) */
 .ready-badge {
@@ -514,21 +483,21 @@ fieldset.settings-group { border: 0; margin: 0; min-width: 0; }
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: var(--color-timer-base);
-  color: var(--color-surface);
+  background: var(--action-primary-bg);
+  color: var(--text-inverse);
   font-size: 14px;
   font-weight: 700;
 }
-.player-user.is-ready { border-color: var(--color-timer-base); }
+.player-user.is-ready { border-color: var(--border-active); }
 .status-label {
   margin: 0;
-  color: var(--color-text-muted);
+  color: var(--text-muted);
   font-size: 14px;
   line-height: 20px;
   font-weight: 500;
   letter-spacing: 0.1px;
 }
-.status-label.is-ready { color: var(--color-timer-base); font-weight: 600; }
+.status-label.is-ready { color: var(--text-primary); font-weight: 600; }
 
 /* Main stage */
 .stage {
@@ -537,8 +506,8 @@ fieldset.settings-group { border: 0; margin: 0; min-width: 0; }
 }
 .stage-header {
   padding: 24px 24px 16px;
-  background: var(--color-surface);
-  color: var(--color-heading);
+  background: var(--surface-card);
+  color: var(--text-primary);
   text-align: center;
 }
 .stage-header .headline-small { margin-top: 8px; }
@@ -551,12 +520,7 @@ fieldset.settings-group { border: 0; margin: 0; min-width: 0; }
   align-items: center;
   justify-content: center;
   padding: 56px 24px;
-  background: var(--color-surface-60);
-}
-.stage-help {
-  position: absolute;
-  top: 17px;
-  right: 17px;
+  background: var(--surface-subtle);
 }
 
 .adjective-grid {
@@ -570,14 +534,14 @@ fieldset.settings-group { border: 0; margin: 0; min-width: 0; }
   position: relative;
   padding: 14px 28px;
   border: 1px solid transparent;
-  background: var(--color-surface);
-  color: var(--color-text);
+  background: var(--surface-card);
+  color: var(--text-primary);
   font-size: 16px;
   line-height: 24px;
   letter-spacing: 0.15px;
 }
 .adjective-pill.is-selected {
-  border: 2px solid var(--color-text);
+  border: 2px solid var(--border-active);
   padding: 13px 27px;                  /* keeps the size steady with the thicker border */
 }
 /* Disabled (locked in the last seconds) or taken: flat, borderless, muted */
@@ -596,8 +560,8 @@ fieldset.settings-group { border: 0; margin: 0; min-width: 0; }
   padding: 4px 16px;
   border: 1px solid rgba(0, 0, 0, 0.2);
   border-radius: var(--radius-pill);
-  background: var(--color-surface);
-  color: var(--color-text);
+  background: var(--surface-card);
+  color: var(--text-primary);
   font-weight: 600;
   vertical-align: 1px;
 }
@@ -616,8 +580,8 @@ fieldset.settings-group { border: 0; margin: 0; min-width: 0; }
   margin: 0;
   padding: 10px 28px;
   border-radius: var(--radius-pill);
-  background: var(--color-surface);
-  color: var(--color-text);
+  background: var(--surface-card);
+  color: var(--text-primary);
   font-size: 24px;
   line-height: 32px;
   font-weight: 500;
@@ -633,7 +597,7 @@ fieldset.settings-group { border: 0; margin: 0; min-width: 0; }
 }
 .phrase-pill.is-filled .phrase-blank {
   min-width: 0;
-  border-bottom: 2px solid var(--color-text);
+  border-bottom: 2px solid var(--border-active);
   font-weight: 600;
 }
 
@@ -642,7 +606,7 @@ fieldset.settings-group { border: 0; margin: 0; min-width: 0; }
 .color-pill.is-taken:disabled,
 .color-pill.is-taken.is-disabled {
   opacity: 1;
-  background: var(--color-taken-tint);
+  background: var(--surface-subtle);
   border: none;
   color: rgba(74, 53, 158, 0.6);
   transition: none;
@@ -657,8 +621,8 @@ fieldset.settings-group { border: 0; margin: 0; min-width: 0; }
   border-radius: var(--radius-pill);
   border: 0;
   box-shadow: none;
-  background: var(--color-taken);
-  color: var(--color-surface);
+  background: var(--action-primary-bg);
+  color: var(--text-inverse);
   transition: none;
   animation: none;                     /* snaps in, no fade */
   font-size: 13px;
@@ -698,7 +662,7 @@ fieldset.settings-group { border: 0; margin: 0; min-width: 0; }
 }
 .pill.swatch.is-selected {
   border-color: rgba(0, 0, 0, 0.08);
-  outline: 2.5px solid var(--color-text);
+  outline: 2.5px solid var(--border-active);
 }
 .pill.swatch.is-disabled { padding: 0; border: none; }
 
@@ -712,30 +676,30 @@ fieldset.settings-group { border: 0; margin: 0; min-width: 0; }
   gap: 24px;
   padding: 20px 20px 24px;
   border-radius: var(--radius-sm);
-  background: var(--color-surface);
+  background: var(--surface-card);
 }
 .hue-preview-color {
   align-self: stretch;
   flex: 1;
   min-height: 120px;
   border-radius: var(--radius-sm);
-  background: var(--color-preview-empty);
+  background: var(--surface-placeholder);
   transition: background-color 0.15s var(--ease-snappy);
 }
 .hue-preview-hex {
   padding: 16px 18px;
-  border: 1px solid var(--color-hex-badge-border);
+  border: 1px solid var(--border-badge);
   border-radius: var(--radius-sm);
-  background: var(--color-hex-badge-bg);
-  color: var(--color-hex-badge-text);
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
   font-size: 24px;
   line-height: 32px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.hue-preview-hex:not(.is-filled) { color: var(--color-hex-muted); letter-spacing: 1px; }
-.hue-preview-hex.is-filled { color: var(--color-heading); }
+.hue-preview-hex:not(.is-filled) { color: var(--text-muted); letter-spacing: 1px; }
+.hue-preview-hex.is-filled { color: var(--text-primary); }
 
 /* ---------- Round 4: primary token ---------- */
 .visually-hidden {
@@ -756,7 +720,7 @@ fieldset.settings-group { border: 0; margin: 0; min-width: 0; }
   text-underline-offset: 4px;
   cursor: help;
 }
-.term:focus-visible { outline: 2px solid var(--color-timer-base); outline-offset: 2px; border-radius: 2px; }
+.term:focus-visible { outline: 2px solid var(--border-active); outline-offset: 2px; border-radius: 2px; }
 .term-tip {
   position: absolute;
   z-index: 5;
@@ -766,8 +730,8 @@ fieldset.settings-group { border: 0; margin: 0; min-width: 0; }
   width: 300px;
   padding: 10px 14px;
   border-radius: var(--radius-sm);
-  background: var(--color-tooltip-bg);
-  color: var(--color-text-inverse);
+  background: var(--action-primary-bg);
+  color: var(--text-inverse);
   font-size: 14px;
   line-height: 20px;
   font-weight: 400;
@@ -814,10 +778,10 @@ fieldset.settings-group { border: 0; margin: 0; min-width: 0; }
 .chain-pill {
   margin: 0;
   padding: 16px 18px;
-  border: 1px solid var(--color-text);
+  border: 1px solid var(--border-active);
   border-radius: var(--radius-pill);
-  background: var(--color-surface);
-  color: var(--color-heading);
+  background: var(--surface-card);
+  color: var(--text-primary);
   font-size: 24px;
   line-height: 32px;
   font-weight: 500;
@@ -836,20 +800,20 @@ fieldset.settings-group { border: 0; margin: 0; min-width: 0; }
   gap: 8px;
 }
 .token-input { width: 249px; text-align: center; }
-.token-input.is-invalid { border-color: var(--color-error); }
-.token-input[readonly] { background: var(--color-surface-70); cursor: not-allowed; }
+.token-input.is-invalid { border-color: var(--text-error); }
+.token-input[readonly] { background: var(--surface-subtle); cursor: not-allowed; }
 .token-hint {
   max-width: 340px;
   margin: 0;
   min-height: 16px;                    /* empty unless there's an error: no layout jump */
-  color: var(--color-error);
+  color: var(--text-error);
   font-size: 12px;
   line-height: 16px;
   font-weight: 500;
   letter-spacing: 0.4px;
   text-align: center;
 }
-.token-hint.is-error { color: var(--color-error); }
+.token-hint.is-error { color: var(--text-error); }
 
 /* Token_System badge, bottom-right of the stage (Figma 117:965) */
 .mode-badge {
@@ -858,22 +822,22 @@ fieldset.settings-group { border: 0; margin: 0; min-width: 0; }
   bottom: 17px;
   padding: 10px 16px;
   border-radius: var(--radius-pill);
-  background: var(--color-mode-badge);
-  color: var(--color-text-inverse);
+  background: var(--action-primary-bg);
+  color: var(--text-inverse);
   font-size: 14px;
   line-height: 20px;
   font-weight: 500;
   letter-spacing: 0.1px;
 }
 .mode-badge.has-tip { cursor: help; }
-.mode-badge.has-tip:focus-visible { outline: 2px solid var(--color-text); outline-offset: 2px; }
+.mode-badge.has-tip:focus-visible { outline: 2px solid var(--border-active); outline-offset: 2px; }
 
 /* Small "Skip →" link in the bottom-right corner (presentation helper) */
 .skip-link {
   position: fixed;
   right: 16px;
   bottom: 10px;
-  color: var(--color-surface);
+  color: var(--text-inverse);
   opacity: 0.55;
   font-size: 12px;
   line-height: 16px;
@@ -997,21 +961,6 @@ fieldset.settings-group { border: 0; margin: 0; min-width: 0; }
     flex-direction: column;
     padding: clamp(16px, 3.2vh, 32px) 30px clamp(16px, 3.2vh, 33px);
   }
-  .card-how-to .modal-media {
-    flex: 1 1 428px;
-    height: auto;
-    min-height: 120px;
-    max-height: 428px;
-  }
-  .card-how-to ol { margin-top: clamp(12px, 3vh, 30px); }
-
-  /* How to Play dialog (other pages) */
-  .modal {
-    max-height: calc(100vh - 48px);
-    padding-block: clamp(16px, 3.2vh, 32px);
-  }
-  .modal .modal-media { height: clamp(160px, 42vh, 428px); }
-  .modal ol { margin-top: clamp(12px, 3vh, 30px); }
 }
 
 /* ---------- Small screens ---------- */
@@ -1021,7 +970,6 @@ fieldset.settings-group { border: 0; margin: 0; min-width: 0; }
   .adjective-grid { grid-template-columns: repeat(2, minmax(120px, 1fr)); }
   .hue-layout { flex-direction: column; align-items: center; }
   .hue-preview { width: min(444px, 100%); height: 360px; }
-  .modal-media { height: 240px; }
 }
 
 
@@ -1040,9 +988,9 @@ fieldset.settings-group { border: 0; margin: 0; min-width: 0; }
 
 /* ---- Sample UI card: Card_Background / Icon_Fill / Icon / Text_bg / Text ----
    Black-and-white until a region is picked. The picked region gets the
-   incoming #HEX (--token-hex); hover shows a solid purple outline. */
+   incoming #HEX (--token-hex); hover shows a solid charcoal outline. */
 .ui-card {
-  --token-hex: #6b4fc8;
+  --token-hex: var(--border-badge);
   flex: none;
   width: 260px;
   min-height: 300px;                       /* height comes from the dropdown panel */
@@ -1053,7 +1001,7 @@ fieldset.settings-group { border: 0; margin: 0; min-width: 0; }
   gap: 36px;
   border: 4px solid transparent;               /* "border" pick paints this */
   border-radius: var(--radius-card);
-  background: var(--color-surface);
+  background: var(--surface-card);
   cursor: pointer;
   transition: background-color 0.15s var(--ease-snappy), border-color 0.15s var(--ease-snappy),
               outline-color 0.15s var(--ease-snappy);
@@ -1063,22 +1011,22 @@ fieldset.settings-group { border: 0; margin: 0; min-width: 0; }
   aspect-ratio: 1;
   display: grid;
   place-items: center;
-  border: 3px solid var(--color-ui-ink);
+  border: 3px solid var(--text-secondary);
   border-radius: 50%;
-  background: var(--color-ui-grey);
+  background: var(--surface-placeholder);
 }
-.ui-icon { width: 62%; height: 62%; stroke: var(--color-ui-ink); overflow: visible; pointer-events: none; }
+.ui-icon { width: 62%; height: 62%; stroke: var(--text-secondary); overflow: visible; pointer-events: none; }
 .ui-icon path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .ui-icon-mark { stroke-width: 2.4; pointer-events: none; }
 .ui-icon-hit { stroke: transparent; stroke-width: 7; pointer-events: stroke; cursor: pointer; }
 .ui-text-bg {
   padding: 14px 22px;                      /* roomy pill: easy to hit outside the word */
   border-radius: var(--radius-pill);
-  background: var(--color-ui-grey);
+  background: var(--surface-placeholder);
 }
 .ui-text {
   display: block;
-  color: var(--color-ui-ink);
+  color: var(--text-secondary);
   font-size: 22px;
   line-height: 28px;
   font-weight: 500;
@@ -1097,7 +1045,7 @@ fieldset.settings-group { border: 0; margin: 0; min-width: 0; }
 .ui-text-bg, .ui-icon-fill { outline-offset: 3px; }
 .ui-text { outline-offset: 2px; border-radius: 2px; }
 .ui-icon { outline-offset: 2px; border-radius: 4px; }
-[data-region]:hover:not(:has([data-region]:hover)) { outline-color: var(--color-taken); }
+[data-region]:hover:not(:has([data-region]:hover)) { outline-color: var(--border-active); }
 .is-locked [data-region],
 .is-locked .ui-card { cursor: default; }
 .is-locked [data-region]:hover { outline-color: transparent; }
@@ -1130,10 +1078,10 @@ fieldset.settings-group { border: 0; margin: 0; min-width: 0; }
   align-items: center;
   gap: 10px;
   padding: 8px 20px;                       /* room between swatch, label and border */
-  border: 2px solid var(--color-text);
+  border: 2px solid var(--border-active);
   border-radius: var(--radius-pill);
-  background: var(--color-surface);
-  color: var(--color-heading);
+  background: var(--surface-card);
+  color: var(--text-primary);
   font-size: 20px;
   line-height: 28px;
   font-weight: 500;
@@ -1142,7 +1090,7 @@ fieldset.settings-group { border: 0; margin: 0; min-width: 0; }
   width: 28px;
   height: 28px;
   border-radius: var(--radius-sm);
-  background: var(--color-chip-swatch);
+  background: var(--border-badge);
 }
 /* Frame 50 (113:916): white card, labels + two dropdowns */
 .semantic-card {
@@ -1153,12 +1101,12 @@ fieldset.settings-group { border: 0; margin: 0; min-width: 0; }
   gap: 20px;
   padding: 44px 40px 24px;                 /* top clears the half of the token chip */
   border-radius: 12px;
-  background: var(--color-surface);
+  background: var(--surface-card);
 }
 .semantic-field { display: flex; flex-direction: column; gap: 8px; }
 .semantic-label {
   margin: 0;
-  color: var(--color-timer-ink-dark);
+  color: var(--text-secondary);
   font-size: 18px;
   line-height: 24px;
   font-weight: 500;
@@ -1178,8 +1126,8 @@ fieldset.settings-group { border: 0; margin: 0; min-width: 0; }
   padding: 11px 16px 11px 18px;
   border: 1px solid rgba(0, 0, 0, 0.2);
   border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  color: var(--color-heading);
+  background: var(--surface-card);
+  color: var(--text-primary);
   font: 500 18px/24px var(--font-family);
   cursor: pointer;
   transition: border-color 0.15s var(--ease-snappy), background-color 0.15s var(--ease-snappy);
@@ -1187,16 +1135,16 @@ fieldset.settings-group { border: 0; margin: 0; min-width: 0; }
 .dropdown-toggle:hover:not(:disabled) { border-color: rgba(0, 0, 0, 0.55); }
 .dropdown.is-open .dropdown-toggle,
 .dropdown.has-value .dropdown-toggle {
-  border: 2px solid var(--color-text);
+  border: 2px solid var(--border-active);
   padding: 10px 15px 10px 17px;             /* size stays the same with the thicker stroke */
 }
-.dropdown:not(.has-value) [data-dropdown-value] { color: var(--color-text-muted); }
+.dropdown:not(.has-value) [data-dropdown-value] { color: var(--text-muted); }
 .dropdown-toggle:disabled {
-  background: var(--color-dropdown-disabled);
-  color: var(--color-dropdown-disabled-text);
+  background: var(--surface-subtle);
+  color: var(--text-muted);
   cursor: not-allowed;
 }
-.dropdown-toggle:focus-visible { outline: 2px solid var(--color-timer-base); outline-offset: 2px; }
+.dropdown-toggle:focus-visible { outline: 2px solid var(--border-active); outline-offset: 2px; }
 .dropdown-caret {
   width: 18px;
   height: 12px;
@@ -1215,9 +1163,9 @@ fieldset.settings-group { border: 0; margin: 0; min-width: 0; }
   margin: 0;
   padding: 6px;
   list-style: none;
-  border: 2px solid var(--color-text);
+  border: 2px solid var(--border-active);
   border-radius: var(--radius-sm);
-  background: var(--color-surface);
+  background: var(--surface-card);
 }
 .dropdown-option {
   width: 100%;
@@ -1225,8 +1173,8 @@ fieldset.settings-group { border: 0; margin: 0; min-width: 0; }
   padding: 6px 12px;
   border: 0;
   border-radius: 2px;
-  background: var(--color-surface);
-  color: var(--color-heading);
+  background: var(--surface-card);
+  color: var(--text-primary);
   font: 500 16px/22px var(--font-family);
   text-align: left;
   cursor: pointer;
@@ -1234,13 +1182,13 @@ fieldset.settings-group { border: 0; margin: 0; min-width: 0; }
 }
 /* Borderless rows: subtle gray fill on hover; the picked row stays gray + bold */
 .dropdown-option:hover,
-.dropdown-option[aria-selected="true"] { background: var(--color-row-hover); }
+.dropdown-option[aria-selected="true"] { background: var(--surface-subtle); }
 .dropdown-option[aria-selected="true"] { font-weight: 600; }
 /* Role / Intent options read "Primary", "Secondary"... like Figma;
    the token preview keeps them lowercase (bg-primary) */
 [data-dropdown="second"] .dropdown-option,
 [data-dropdown="second"].has-value [data-dropdown-value] { text-transform: capitalize; }
-.dropdown-option:focus-visible { outline: 2px solid var(--color-timer-base); outline-offset: 1px; }
+.dropdown-option:focus-visible { outline: 2px solid var(--border-active); outline-offset: 1px; }
 
 /* Last 3 seconds: dropdowns frozen */
 .is-locked .dropdown-toggle { pointer-events: none; }
@@ -1258,23 +1206,23 @@ fieldset.settings-group { border: 0; margin: 0; min-width: 0; }
   padding: 8px 20px;
   border: 1px solid rgba(0, 0, 0, 0.35);
   border-radius: var(--radius-pill);
-  background: var(--color-surface);
-  color: var(--color-hex-muted);
+  background: var(--surface-card);
+  color: var(--text-muted);
   font-size: 18px;
   line-height: 24px;
   font-weight: 600;
   font-variant-ligatures: none;
 }
 .semantic-preview-pill.is-filled {
-  border: 2px solid var(--color-text);
+  border: 2px solid var(--border-active);
   padding: 7px 19px;
-  background: var(--color-text);
-  color: var(--color-surface);
+  background: var(--action-primary-bg);
+  color: var(--text-inverse);
 }
 .semantic-hint {
   min-height: 16px;
   margin: 8px 0 0;                         /* breathing room under the token pill */
-  color: var(--color-text-muted);
+  color: var(--text-muted);
   font-size: 12px;
   line-height: 16px;
   font-weight: 500;
@@ -1303,83 +1251,57 @@ fieldset.settings-group { border: 0; margin: 0; min-width: 0; }
 
 
 /* ==========================================================
-   NEUTRAL THEME (test, Samara 2026-12-07)
+   NEUTRAL THEME (Samara 2026-12-07)
    Soft off-white / cool-gray UI so the players' game colors are the
-   only bright colors on screen. Applies to every page.
-   To go back to purple: delete this block, or use style-purple.css.
+   only bright colors on screen. Applies to every page. Its tokens
+   live in the single :root block at the top of this file.
    ========================================================== */
-:root {
-  --color-bg: #1c1d21;                     /* outer viewport: low-glare charcoal, like Figma's canvas */
-  --bg-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='87' height='92' viewBox='0 0 87 92'%3E%3Cpath fill='%23fff' fill-opacity='.08' d='M36 44h7v1h-7zM39 41h1v3h-1zM39 45h1v3h-1z'/%3E%3C/svg%3E");
-  --color-stage: #f3f4f6;                  /* main stage + sidebar areas */
-  --color-frame: #eef0f3;                  /* panel around the two columns */
-  --color-border-subtle: #e5e7eb;          /* hairline borders on white */
-  --color-ink: #1a1a1a;                    /* charcoal: strokes, badges, timer */
-
-  --color-panel-create: var(--color-frame);
-  --color-panel-join: var(--color-frame);
-  --color-text: var(--color-ink);
-  --color-heading: var(--color-ink);
-  --color-media-placeholder: var(--color-border-subtle);
-  --color-timer-base: var(--color-ink);    /* ready badge, status, focus rings */
-  --color-timer-wedge: var(--color-border-subtle);
-  --color-taken: var(--color-ink);         /* "Taken" badge + card hover outline */
-  --color-taken-tint: #f0f1f3;
-  --color-mode-badge: var(--color-ink);    /* Tailwind / Carbon pill */
-  --color-tooltip-bg: var(--color-ink);
-}
 
 /* Page text that sits on the charcoal canvas */
 .site-header,
-.skip-link { color: var(--color-stage); }
+.skip-link { color: var(--bg-stage); }
 
 /* Panels: soft frame with a hairline border; stage + sidebar off-white */
-.panel { border: 1px solid var(--color-border-subtle); }
+.panel { border: 1px solid var(--border-subtle); }
 .settings,
 .stage-body,
-.player-list { background: var(--color-stage); }
+.player-list { background: var(--bg-stage); }
 .lobby,
-.stage { border: 1px solid var(--color-border-subtle); }
+.stage { border: 1px solid var(--border-subtle); }
 
 /* Cards, pills, dropdowns, inputs: pure white with subtle borders */
 .pill,
 .tab,
 .text-input,
-.dropdown-toggle { background: var(--color-surface); }
+.dropdown-toggle { background: var(--surface-card); }
 .pill:not(.is-selected):not(.pill--action):not(.is-disabled):not(:disabled):not(.swatch),
 .tab:not([aria-current="page"]):not([aria-pressed="true"]),
-.text-input:placeholder-shown:not(:focus) { border-color: var(--color-border-subtle); }
-.player-user { border-color: var(--color-border-subtle); }
-.player-user.is-ready { border-color: var(--color-ink); }
+.text-input:placeholder-shown:not(:focus) { border-color: var(--border-subtle); }
+.player-user { border-color: var(--border-subtle); }
+.player-user.is-ready { border-color: var(--border-active); }
 .ui-card,
 .semantic-card,
-.hue-preview { border: 1px solid var(--color-border-subtle); }
-.ui-card { border-width: 1px; border-color: var(--color-border-subtle); }
+.hue-preview { border: 1px solid var(--border-subtle); }
+.ui-card { border-width: 1px; border-color: var(--border-subtle); }
 .ui-card[data-target="Card_Border"] { border-width: 4px; border-color: var(--token-hex); }
-.token-input[readonly] { background: var(--color-stage); }
+.token-input[readonly] { background: var(--bg-stage); }
 .color-pill.is-taken:disabled,
 .color-pill.is-taken.is-disabled { color: rgba(26, 26, 26, 0.45); }
 
 /* Timer: charcoal wedge sweeps over a soft gray circle; a white inner
    badge keeps the charcoal digits readable every second */
-.timer-dial {
-  position: relative;
-  background: conic-gradient(
-    var(--color-border-subtle) 0turn calc((1 - var(--elapsed)) * 1turn),
-    var(--color-ink) 0 1turn
-  );
-}
+.timer-dial { position: relative; }
 .timer-dial::before {
   content: "";
   position: absolute;
   inset: 17%;
   border-radius: 50%;
-  background: var(--color-surface);
+  background: var(--surface-card);
 }
 .timer-text,
 .timer-dial.is-past-half .timer-text {
   position: relative;
-  color: var(--color-ink);
+  color: var(--text-primary);
 }
 @media (min-width: 961px) and (min-height: 640px) {
   .timer-text { font-size: clamp(34px, 5.4vh, 46px); }
@@ -1390,11 +1312,11 @@ fieldset.settings-group { border: 0; margin: 0; min-width: 0; }
 .tabs .tab:not([aria-current="page"]):not([aria-pressed="true"]) {
   background: transparent;
   border-color: rgba(243, 244, 246, 0.45);
-  color: var(--color-stage);
+  color: var(--bg-stage);
 }
-.tabs .tab:hover:not([aria-current="page"]):not([aria-pressed="true"]) { border-color: var(--color-stage); }
+.tabs .tab:hover:not([aria-current="page"]):not([aria-pressed="true"]) { border-color: var(--bg-stage); }
 .tabs .tab[aria-current="page"],
-.tabs .tab[aria-pressed="true"] { border-color: var(--color-surface); }
+.tabs .tab[aria-pressed="true"] { border-color: var(--surface-card); }
 
 
 /* ---------- Ambient background shapes (built by script.js) ----------
@@ -1402,11 +1324,6 @@ fieldset.settings-group { border: 0; margin: 0; min-width: 0; }
    (asterisks, capsules, arcs, triangles, dots) in low-contrast
    charcoal; each drifts on its own 18–34s loop with a staggered
    (negative) delay so they never move in sync. */
-:root {
-  --shape-1: #25272c;
-  --shape-2: #2d2f36;
-  --shape-3: #363941;
-}
 .bg-shapes {
   position: fixed;
   inset: 0;
@@ -1417,8 +1334,7 @@ fieldset.settings-group { border: 0; margin: 0; min-width: 0; }
 .site-header,
 .tabs,
 main { position: relative; z-index: 1; }
-.skip-link,
-.help-button { z-index: 2; }
+.skip-link { z-index: 2; }
 
 .bg-shape {
   position: absolute;
@@ -1428,9 +1344,9 @@ main { position: relative; z-index: 1; }
   will-change: transform;
 }
 .bg-shape svg { display: block; width: 100%; height: auto; }
-.bg-shape--1 { color: var(--shape-1); }
-.bg-shape--2 { color: var(--shape-2); }
-.bg-shape--3 { color: var(--shape-3); }
+.bg-shape--1 { color: var(--neutral-800); }
+.bg-shape--2 { color: var(--neutral-800); }
+.bg-shape--3 { color: var(--neutral-700); }
 .bg-shape--drift-0 { --drift: shape-drift-0; }
 .bg-shape--drift-1 { --drift: shape-drift-1; }
 .bg-shape--drift-2 { --drift: shape-drift-2; }
@@ -1499,7 +1415,7 @@ main { position: relative; z-index: 1; }
 
 .chain-label {
   margin: 0;
-  color: var(--color-text-muted);
+  color: var(--text-muted);
   font-size: 12px;
   line-height: 16px;
   font-weight: 600;
@@ -1507,7 +1423,7 @@ main { position: relative; z-index: 1; }
   text-transform: uppercase;
 }
 .reveal .chain-pill { border-width: 2px; }
-.reveal-polaroid { border: 1px solid var(--color-border-subtle); }
+.reveal-polaroid { border: 1px solid var(--border-subtle); }
 
 /* ---- Stage 2: token chain ---- */
 .token-chain {
@@ -1525,7 +1441,7 @@ main { position: relative; z-index: 1; }
   gap: 10px;
   padding: 12px 18px;
   border-radius: var(--radius-sm);
-  color: var(--color-heading);
+  color: var(--text-primary);
   font-size: 22px;
   line-height: 28px;
   font-weight: 500;
@@ -1540,29 +1456,29 @@ main { position: relative; z-index: 1; }
 }
 /* #Hexcode box (Figma 132:715) */
 .chain-step--hex {
-  border: 1px solid var(--color-hex-badge-border);
-  background: var(--color-hex-badge-bg);
-  color: var(--color-hex-badge-text);
+  border: 1px solid var(--border-badge);
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
 }
 /* color-value box (Figma 132:738) */
 .chain-step--token {
   border: 1px solid #929292;
-  background: var(--color-surface);
+  background: var(--surface-card);
 }
 /* property-intent pill (Figma result_tokensystem 132:661) */
 .chain-step--semantic {
   padding: 10px 20px;
-  border: 2px solid var(--color-ink, #000);
+  border: 2px solid var(--border-active, #000);
   border-radius: var(--radius-pill);
-  background: var(--color-surface);
+  background: var(--surface-card);
 }
 .chain-swatch {
   width: 32px;
   height: 32px;
   flex: none;
   border-radius: var(--radius-sm);
-  background: var(--color-chip-swatch);
+  background: var(--border-badge);
 }
 /* Vertical connector that fills top -> bottom in 0.4s */
 .chain-line {
@@ -1571,14 +1487,14 @@ main { position: relative; z-index: 1; }
   height: 40px;
   margin: 8px 0;
   border-radius: 2px;
-  background: var(--color-border-subtle);
+  background: var(--border-subtle);
   overflow: hidden;
 }
 .chain-line::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: var(--color-ink, #000);
+  background: var(--action-primary-bg, #000);
   transform: scaleY(0);
   transform-origin: top;
   transition: transform 0.4s linear;
@@ -1605,9 +1521,9 @@ main { position: relative; z-index: 1; }
 .pill--ghost {
   background: transparent;
   border-color: transparent;
-  color: var(--color-text-muted);
+  color: var(--text-muted);
 }
-.pill.pill--ghost:hover { border-color: var(--color-border-subtle, rgba(0, 0, 0, 0.2)); color: var(--color-text); }
+.pill.pill--ghost:hover { border-color: var(--border-subtle, rgba(0, 0, 0, 0.2)); color: var(--text-primary); }
 
 @media (min-width: 961px) and (min-height: 640px) {
   .reveal-col { gap: clamp(8px, 1.6vh, 16px); }
@@ -1621,14 +1537,14 @@ main { position: relative; z-index: 1; }
   .reveal-stage.is-active .reveal-col,
   .chain-step.is-lit { animation: none; }
 }
-.reveal-actions .pill { color: var(--color-text); }
+.reveal-actions .pill { color: var(--text-primary); }
 /* Play Again, Leave Game and Replay: one crisp active style
    (white fill, solid 1.5px charcoal stroke, dark text) */
 .reveal-actions .pill {
   padding: 8px 24px;
-  background: var(--color-surface);
-  border: 1.5px solid var(--color-ink, #1a1a1a) !important;   /* beats the neutral theme's subtle pill border */
-  color: var(--color-ink, #1a1a1a);
+  background: var(--surface-card);
+  border: 1.5px solid var(--border-active, #1a1a1a) !important;   /* beats the neutral theme's subtle pill border */
+  color: var(--border-active, #1a1a1a);
 }
 /* Footer buttons invert on hover / keyboard focus: charcoal fill, white text */
 .reveal-actions .pill {
@@ -1639,8 +1555,8 @@ main { position: relative; z-index: 1; }
 }
 .reveal-actions .pill:hover,
 .reveal-actions .pill:focus-visible {
-  background: var(--color-ink, #1a1a1a);
-  color: var(--color-surface);
+  background: var(--action-primary-bg, #1a1a1a);
+  color: var(--text-inverse);
 }
 
 /* ---------- Unified action buttons (create-game + round-1..5) ----------
@@ -1652,11 +1568,6 @@ main { position: relative; z-index: 1; }
    Secondary/edit  (unused now that settings use dirty-state logic):
                    white, 1.5px #1A1A1A stroke; inverts on hover
    "Choice Confirmed" (round pages, after confirming) keeps its filled look. */
-:root {
-  --color-disabled-stroke: #d1d5db;
-  --color-disabled-text: #9ca3af;
-  --color-ink-hover: #333333;
-}
 [data-confirm],
 [data-start-game],
 .save-button {
@@ -1674,9 +1585,9 @@ main { position: relative; z-index: 1; }
 .save-button:disabled {
   opacity: 1;
   border-style: solid !important;
-  border-color: var(--color-disabled-stroke) !important;
-  background: var(--color-surface);
-  color: var(--color-disabled-text);
+  border-color: var(--border-disabled) !important;
+  background: var(--surface-card);
+  color: var(--text-disabled);
   cursor: not-allowed;
 }
 
@@ -1685,43 +1596,43 @@ main { position: relative; z-index: 1; }
 [data-start-game]:not(.is-disabled),
 .save-button:not(:disabled) {
   border-style: solid !important;
-  border-color: var(--color-ink) !important;
-  background: var(--color-ink);
-  color: var(--color-surface);
+  border-color: var(--border-active) !important;
+  background: var(--action-primary-bg);
+  color: var(--text-inverse);
 }
 [data-confirm]:not(:disabled):is(:hover, :focus-visible),
 [data-start-game]:not(.is-disabled):is(:hover, :focus-visible),
 .save-button:not(:disabled):is(:hover, :focus-visible) {
-  border-color: var(--color-ink-hover) !important;
-  background: var(--color-ink-hover);
-  color: var(--color-surface);
+  border-color: var(--action-primary-hover) !important;
+  background: var(--action-primary-hover);
+  color: var(--text-inverse);
 }
 
 /* Secondary / edit: outlined, inverts on hover */
 .settings.is-locked [data-confirm]:not(:disabled) {
   border-style: solid !important;
-  border-color: var(--color-ink) !important;
-  background: var(--color-surface);
-  color: var(--color-ink);
+  border-color: var(--border-active) !important;
+  background: var(--surface-card);
+  color: var(--text-primary);
 }
 .settings.is-locked [data-confirm]:not(:disabled):is(:hover, :focus-visible) {
-  border-color: var(--color-ink) !important;
-  background: var(--color-ink);
-  color: var(--color-surface);
+  border-color: var(--border-active) !important;
+  background: var(--action-primary-bg);
+  color: var(--text-inverse);
 }
 
 /* Join Lobby (index) keeps the outlined style with the inverted hover */
 .join-form .pill--action {
-  background: var(--color-surface);
-  border: 1.5px solid var(--color-ink);
-  color: var(--color-ink);
+  background: var(--surface-card);
+  border: 1.5px solid var(--border-active);
+  color: var(--text-primary);
   transition: background-color 0.15s cubic-bezier(0.2, 0, 0, 1),
               color 0.15s cubic-bezier(0.2, 0, 0, 1);
 }
 .join-form .pill--action:is(:hover, :focus-visible) {
-  border-color: var(--color-ink) !important;
-  background: var(--color-ink);
-  color: var(--color-surface);
+  border-color: var(--border-active) !important;
+  background: var(--action-primary-bg);
+  color: var(--text-inverse);
 }
 
 /* Button type: every action button shares one font (Spline Sans 14/20, 600) */
@@ -1749,15 +1660,15 @@ main { position: relative; z-index: 1; }
    Once settings are confirmed they stay crisp, just not clickable. */
 .settings .chip-row .pill {
   padding: 8px 24px;
-  border: 1px solid var(--color-border-subtle);
-  background: var(--color-surface);
-  color: var(--color-ink);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-card);
+  color: var(--text-primary);
   opacity: 1;
 }
 .settings .chip-row .pill:hover:not(.is-selected):not(.is-disabled) { border-color: rgba(0, 0, 0, 0.35); }
 .settings .chip-row .pill.is-selected {
   padding: 7px 23px;                   /* same size with the thicker stroke */
-  border: 2px solid var(--color-ink);
+  border: 2px solid var(--border-active);
 }
 .settings.is-locked fieldset { opacity: 1; }
 .settings.is-locked .chip-row .pill { cursor: not-allowed; }
@@ -1788,20 +1699,20 @@ main { position: relative; z-index: 1; }
 /* ---------- Join Game demo flow (index + create-game guest mode) ---------- */
 /* Join Lobby: muted until both fields have text, then solid charcoal */
 .join-form [data-join-submit]:disabled {
-  border: 1.5px solid var(--color-disabled-stroke) !important;
-  background: var(--color-surface);
-  color: var(--color-disabled-text);
+  border: 1.5px solid var(--border-disabled) !important;
+  background: var(--surface-card);
+  color: var(--text-disabled);
   opacity: 1;
   cursor: not-allowed;
 }
 .join-form [data-join-submit]:not(:disabled) {
-  border: 1.5px solid var(--color-ink) !important;
-  background: var(--color-ink);
-  color: var(--color-surface);
+  border: 1.5px solid var(--border-active) !important;
+  background: var(--action-primary-bg);
+  color: var(--text-inverse);
 }
 .join-form [data-join-submit]:not(:disabled):is(:hover, :focus-visible) {
-  border-color: var(--color-ink-hover) !important;
-  background: var(--color-ink-hover);
+  border-color: var(--action-primary-hover) !important;
+  background: var(--action-primary-hover);
 }
 /* "Use sample code" helper under the room code */
 .sample-code {
@@ -1809,29 +1720,29 @@ main { position: relative; z-index: 1; }
   padding: 0;
   border: 0;
   background: none;
-  color: var(--color-ink);
+  color: var(--text-primary);
   font-family: var(--font-family);
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
 }
-.sample-code:hover { color: var(--color-ink-hover); }
+.sample-code:hover { color: var(--action-primary-hover); }
 
 /* Guest lobby: host's settings are read-only, no Confirm, waiting status */
 .is-guest .settings-footer [data-confirm] { visibility: hidden; }
 .is-guest .settings .chip-row .pill:disabled {
   opacity: 1;
-  color: var(--color-ink);
+  color: var(--text-primary);
   cursor: not-allowed;
 }
 .is-guest .settings .chip-row .pill:disabled:not(.is-selected) { opacity: 0.5; }
 .waiting-pill {
   margin: 0;
   padding: 8px 24px;
-  border: 1.5px solid var(--color-border-subtle);
-  background: var(--color-stage);
-  color: var(--color-ink);
+  border: 1.5px solid var(--border-subtle);
+  background: var(--bg-stage);
+  color: var(--text-primary);
   font: 600 14px/20px var(--font-family);
   cursor: default;
 }
@@ -1861,7 +1772,6 @@ main { position: relative; z-index: 1; }
 .panel--join { display: flex; flex-direction: column; justify-content: center; }
 .panel--join .join-form { width: 100%; }
 .card-how-to { display: flex; flex-direction: column; }
-.card-how-to .modal-media { flex: 1 1 auto; height: auto; min-height: 0; }
 @media (min-width: 961px) and (min-height: 640px) {
   .card-how-to,
   .panel--join,
@@ -2802,9 +2712,9 @@ main:has(> .card-how-to, > .panel--join, > .panel--create:not(.panel--round)) {
     padding: 32px 0 28px;
     border: 0;
     border-radius: 0;
-    background: var(--color-bg);
+    background: var(--bg-canvas);
   }
-  .card-how-to h2 { color: var(--color-text-inverse); font-size: 32px; line-height: 40px; font-weight: 600; }
+  .card-how-to h2 { color: var(--text-inverse); font-size: 32px; line-height: 40px; font-weight: 600; }
   .card-how-to .htp {
     height: auto;
     margin-top: 20px;
@@ -2848,12 +2758,12 @@ main:has(> .card-how-to, > .panel--join, > .panel--create:not(.panel--round)) {
   .m-lobby { display: flex; flex-direction: column; }
   .m-lobby[hidden] { display: none !important; }
 
-  .m-top .field-label { display: block; color: var(--color-text-inverse); margin-bottom: 6px; }
+  .m-top .field-label { display: block; color: var(--text-inverse); margin-bottom: 6px; }
   .m-top .input-row { gap: 10px; margin: 0; }
   .m-top .text-input { box-sizing: border-box; height: 44px; padding-inline: 12px; font-size: 16px; }
   .m-top .save-button { flex: none; height: 44px; padding: 0 16px; }
 
-  .m-title { margin: 20px 0 8px; color: var(--color-text-inverse); }
+  .m-title { margin: 20px 0 8px; color: var(--text-inverse); }
 
   .m-slider { overflow: hidden; border-radius: var(--radius-sm); touch-action: pan-y; }
   .m-track {
@@ -3006,7 +2916,7 @@ main:has(> .card-how-to, > .panel--join, > .panel--create:not(.panel--round)) {
   .round-grid:has([data-timer]) .timer-wrap {
     padding: 8px 52px 30px;
     border-radius: 0;
-    background: var(--color-surface);
+    background: var(--surface-card);
   }
   .round-grid:has([data-timer]) .timer-dial {
     position: relative;
@@ -3038,7 +2948,7 @@ main:has(> .card-how-to, > .panel--join, > .panel--create:not(.panel--round)) {
     flex-direction: row;
     gap: 8px;
     padding: 0 16px 16px;
-    background: var(--color-surface);
+    background: var(--surface-card);
   }
   .round-grid:has([data-timer]) .player-user {
     flex: 1 1 0;
@@ -3056,7 +2966,7 @@ main:has(> .card-how-to, > .panel--join, > .panel--create:not(.panel--round)) {
     min-height: 300px;
     padding: 24px 16px;
     overflow: visible;
-    border-top: 1px solid var(--color-border-subtle);
+    border-top: 1px solid var(--border-subtle);
   }
 
   /* footer pinned in the thumb zone */
@@ -3072,7 +2982,7 @@ main:has(> .card-how-to, > .panel--join, > .panel--create:not(.panel--round)) {
     gap: 6px;
     margin: 0;
     padding: 14px 16px;
-    border-top: 1px solid var(--color-border-subtle);
+    border-top: 1px solid var(--border-subtle);
     border-radius: 0 0 var(--radius-sm) var(--radius-sm);
   }
 
@@ -3541,7 +3451,7 @@ main:has(> .card-how-to, > .panel--join, > .panel--create:not(.panel--round)) {
   [data-reveal] > .stage-header {
     padding: 24px 20px 20px;
     text-align: center;
-    background: var(--color-surface);
+    background: var(--surface-card);
   }
   [data-reveal] > .stage-header .display-medium { font-size: 32px; line-height: 40px; }
   [data-reveal] > .stage-header .headline-small { margin-top: 4px; font-size: 18px; line-height: 26px; }
@@ -3552,7 +3462,7 @@ main:has(> .card-how-to, > .panel--join, > .panel--create:not(.panel--round)) {
     min-height: 340px;
     padding: 0;
     overflow: hidden;
-    border-top: 1px solid var(--color-border-subtle);
+    border-top: 1px solid var(--border-subtle);
   }
   [data-reveal] .reveal-stage {
     flex-direction: column;
@@ -3604,8 +3514,8 @@ main:has(> .card-how-to, > .panel--join, > .panel--create:not(.panel--round)) {
     min-height: 76px;
     margin: 0;
     padding: 16px 12px;
-    border-top: 1px solid var(--color-border-subtle);
-    background: var(--color-surface);
+    border-top: 1px solid var(--border-subtle);
+    background: var(--surface-card);
   }
   [data-reveal] .reveal-actions .pill {
     flex: 1 1 0;
@@ -3631,3 +3541,30 @@ main:has(> .card-how-to, > .panel--join, > .panel--create:not(.panel--round)) {
   [data-reveal] .chain-line { height: 22px; margin-block: 4px; }
   [data-reveal] .ui-card--static { width: clamp(190px, 100dvh - 460px, 220px); }
 }
+
+/* ==========================================================
+   Keyboard focus (Samara 2026-12-17): a crisp 2px ring on every
+   control, only for keyboard focus (:focus-visible), so mouse and
+   touch screens look exactly as before. Charcoal on light surfaces,
+   white on the dark canvas.
+   ========================================================== */
+:where(button, a[href], [tabindex]:not([tabindex="-1"]), [role="button"], summary):focus-visible {
+  outline: 2px solid var(--border-active);
+  outline-offset: 2px;
+}
+[data-region]:focus-visible,
+.is-locked [data-region]:focus-visible { outline-color: var(--border-active); }
+.tabs .tab:focus-visible,
+.skip-link:focus-visible,
+.site-header a:focus-visible,
+[data-m-dot]:focus-visible,
+[data-m-slider]:focus-visible,
+.m-cta :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.htp-dot:focus-visible { outline-offset: -2px; border-radius: 50%; }
+[data-m-dot]:focus-visible { outline-offset: 3px; }
+/* Round 3 swatches already use outlines for hover / picked: the focus
+   ring sits a little further out so it never reads as "picked" */
+.pill.swatch:focus-visible { outline-color: var(--border-active); outline-offset: 4px; }
+.pill.swatch.is-selected:focus-visible { outline-offset: 4px; }
+/* Guide pill: Enter / Space / Escape can close the tip while it has focus */
+.has-tip.is-tip-closed .term-tip { opacity: 0 !important; visibility: hidden !important; }
