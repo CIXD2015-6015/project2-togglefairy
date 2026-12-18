@@ -1,7 +1,7 @@
 # varbatim
 
 A multiplayer design token game that creates variables from adjectives and color swatches into Tailwind CSS or Carbon design tokens.
-- Live Prototype: [varbatim demo]([url](https://cixd2015-6015.github.io/project2-togglefairy/))
+- Live Prototype: [varbatim demo]([https://cixd2015-6015.github.io/project2-togglefairy/]
 - Figma Design File: [Project 2 x Sprint Figma File](https://www.figma.com/design/Kl3oi0FHcWpCnvb1LwhMBb/Project-2-x-Sprint?node-id=0-1&t=tcyBFb4uqJq5hPxV-1)
 - FigJam Exploration Board: [Project 2 x Sprint FigJam File](https://www.figma.com/board/LaFJgjqh2VecLpEhaJzwCk/Project-2-x-Sprint-Workspace?node-id=0-1&t=F5hjboVZRnPDHzW2-1)
 
