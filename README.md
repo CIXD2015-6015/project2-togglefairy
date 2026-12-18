@@ -7,7 +7,7 @@ A multiplayer design token game that creates variables from adjectives and color
 
 ## Overview
 
-Varbatim was built to demystify the token/variable creation process. In addition to the advocacy half of this, I made this game for designers or developers to play something quickly to understand their own vocabularies.
+Varbatim was built to demystify the token/variable creation process. In addition to the advocacy half of this, I made this game for designers or developers to play something quickly to understand their own vocabularies. All designs were created in Figma then connected to its MCP. 
 
 ## How this game works
 
