@@ -3568,3 +3568,34 @@ main:has(> .card-how-to, > .panel--join, > .panel--create:not(.panel--round)) {
 .pill.swatch.is-selected:focus-visible { outline-offset: 4px; }
 /* Guide pill: Enter / Space / Escape can close the tip while it has focus */
 .has-tip.is-tip-closed .term-tip { opacity: 0 !important; visibility: hidden !important; }
+
+/* Round 3 on desktop (Samara 2026-12-18): the swatch grid and the
+   Polaroid stay vertically centered in the stage at one shared height,
+   and never spill past the stage:
+   - the pair may use the stage body's full height (its padding
+     included) but no more, so the top row can't slide up under the
+     header (.stage clips with overflow: hidden);
+   - if that cap bites, the swatch rows shrink (still square) instead;
+   - on tall monitors the Polaroid, which grows with the window height,
+     gives up width rather than pushing past the left / right edges.
+   Windows where everything already fits (laptops) are unchanged. */
+@media (min-width: 961px) and (min-height: 640px) {
+  .stage-body:has(> .hue-layout) { padding-inline: 0; }
+  .hue-layout {
+    max-width: 100%;
+    max-height: calc(100% + 2 * clamp(24px, 5vh, 56px));   /* = stage body incl. padding */
+    min-width: 0;
+  }
+  .hue-layout > .swatch-grid {
+    flex: none;
+    grid-auto-rows: minmax(0, var(--swatch-size));
+    min-height: 0;
+  }
+  .hue-layout > .swatch-grid > .swatch {
+    width: auto;
+    height: 100%;
+    aspect-ratio: 1;
+    justify-self: center;
+  }
+  .hue-layout > .hue-preview { flex: 0 1 auto; min-width: 0; min-height: 0; }
+}
