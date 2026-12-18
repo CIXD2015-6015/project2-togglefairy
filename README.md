@@ -2,8 +2,8 @@
 
 A multiplayer design token game that creates variables from adjectives and color swatches into Tailwind CSS or Carbon design tokens.
 - Live Prototype: [Paste your GitHub Pages URL here]
-- Figma Design File: [Project 2 x Sprint Figma File](url)
-- FigJam Exploration Board: [Project 2 x Sprint FigJam File](url)
+- Figma Design File: [Project 2 x Sprint Figma File](https://www.figma.com/design/Kl3oi0FHcWpCnvb1LwhMBb/Project-2-x-Sprint?node-id=0-1&t=tcyBFb4uqJq5hPxV-1)
+- FigJam Exploration Board: [Project 2 x Sprint FigJam File](https://www.figma.com/board/LaFJgjqh2VecLpEhaJzwCk/Project-2-x-Sprint-Workspace?node-id=0-1&t=F5hjboVZRnPDHzW2-1)
 
 ## Overview
 
