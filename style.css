@@ -3569,42 +3569,33 @@ main:has(> .card-how-to, > .panel--join, > .panel--create:not(.panel--round)) {
 /* Guide pill: Enter / Space / Escape can close the tip while it has focus */
 .has-tip.is-tip-closed .term-tip { opacity: 0 !important; visibility: hidden !important; }
 
-/* Round 3 on desktop (Samara 2026-12-18): the swatch grid and the
-   Polaroid stay vertically centered in the stage at one shared height,
-   and never spill past the stage:
-   - the pair stays strictly inside the stage body's inner box (gray
-     padding above row 1 and below row 7), so the top row can't slide
-     up under the header (.stage clips with overflow: hidden);
-   - if that cap bites, the swatch rows shrink (still square) instead;
-   - on tall monitors the Polaroid, which grows with the window height,
-     gives up width rather than pushing past the left / right edges.
-   Windows where everything already fits (laptops) are unchanged. */
+/* Round 3 on desktop (Samara 2026-12-19): the swatch grid and the
+   Polaroid sit centered in the stage body at one clean fixed size
+   (7 x 36px rows + 6 x 14px gaps = 336px, same as the Polaroid). */
 @media (min-width: 961px) and (min-height: 640px) {
-  .round-grid > .stage:has(.hue-layout) { display: flex; flex-direction: column; min-height: 0; }
-  .stage-body:has(> .hue-layout) {
-    flex: 1 1 auto;
+  .round-grid > .stage:has(.hue-layout) {
+    display: flex;
+    flex-direction: column;
     min-height: 0;
-    container-type: size;                  /* cqh = the stage body's real inner height */
-    padding: clamp(16px, 2.5vh, 28px) 24px;
-    /* 7 rows + 6 gaps always fit the inner height */
-    --swatch-gap: clamp(8px, 1.4cqh, 16px);
-    --swatch-size: clamp(24px, calc((100cqh - 6 * var(--swatch-gap)) / 7), 40px);
+  }
+  .stage-body:has(> .hue-layout) {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
   }
   .hue-layout {
-    max-width: 100%;
-    max-height: 100%;                      /* strictly inside the stage body's padding */
-    min-width: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 48px;
   }
   .hue-layout > .swatch-grid {
-    flex: none;
-    grid-auto-rows: minmax(0, var(--swatch-size));
-    min-height: 0;
+    --swatch-size: 36px;
+    --swatch-gap: 14px;
   }
-  .hue-layout > .swatch-grid > .swatch {
-    width: auto;
-    height: 100%;
-    aspect-ratio: 1;
-    justify-self: center;
+  .hue-layout > .hue-preview {
+    width: 340px;
+    height: 336px;
   }
-  .hue-layout > .hue-preview { flex: 0 1 auto; min-width: 0; min-height: 0; }
 }
