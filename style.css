@@ -3580,7 +3580,16 @@ main:has(> .card-how-to, > .panel--join, > .panel--create:not(.panel--round)) {
      gives up width rather than pushing past the left / right edges.
    Windows where everything already fits (laptops) are unchanged. */
 @media (min-width: 961px) and (min-height: 640px) {
-  .stage-body:has(> .hue-layout) { padding-inline: 0; padding-block: clamp(16px, 2.5vh, 28px); }
+  .round-grid > .stage:has(.hue-layout) { display: flex; flex-direction: column; min-height: 0; }
+  .stage-body:has(> .hue-layout) {
+    flex: 1 1 auto;
+    min-height: 0;
+    container-type: size;                  /* cqh = the stage body's real inner height */
+    padding: clamp(16px, 2.5vh, 28px) 24px;
+    /* 7 rows + 6 gaps always fit the inner height */
+    --swatch-gap: clamp(8px, 1.4cqh, 16px);
+    --swatch-size: clamp(24px, calc((100cqh - 6 * var(--swatch-gap)) / 7), 40px);
+  }
   .hue-layout {
     max-width: 100%;
     max-height: 100%;                      /* strictly inside the stage body's padding */
